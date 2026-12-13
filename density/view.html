@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>像素华科 · 南一楼像素对比</title>
+<style>
+:root{--ink:#203937;--cream:#fff6df;--fir:#205d4f;--pad:max(16px,env(safe-area-inset-top))}
+*{box-sizing:border-box}body{background:#a6cdc1;margin:0;overflow:hidden;font:600 14px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.panel{display:flex;gap:2px;padding:4px;align-items:center;border:2px solid var(--ink);background:var(--cream);border-radius:6px;box-shadow:inset -2px -3px #d6c7a6,0 3px #1b3535a1}
+header,nav,aside,#zoom,#hint{position:fixed}header{top:var(--pad);left:18px;gap:11px!important;padding:8px 13px!important}
+h1{font-size:18px;letter-spacing:2px;line-height:1.2;margin:0}small{font:700 10px/1.3 ui-monospace,monospace;letter-spacing:1px;color:var(--fir)}
+button{border:none;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0 14px;height:38px;border-radius:3px;touch-action:manipulation;white-space:nowrap}button:hover{background:#ebddbf}
+button:focus-visible{outline:3px solid #ffb142}button[aria-pressed=true]{color:var(--cream);background:var(--fir);box-shadow:inset 0 -3px #164036}
+aside{right:18px;top:var(--pad)}aside b{color:#a24b27;font:bold 14px monospace;margin-right:7px}
+aside button[aria-pressed=true] b{color:#ffd48a}
+nav{bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+#zoom{right:18px;bottom:calc(26px + env(safe-area-inset-bottom));flex-direction:column}#zoom button{font:700 22px monospace;padding:0;width:46px}#zoom #level{font-size:12px;height:28px}
+#hint{bottom:calc(5px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.04em;white-space:nowrap;text-shadow:0 1px #fff;background:#fff6dfdc;border-radius:3px;padding:1px 6px}
+@media(max-width:650px){header{left:9px;padding:7px 9px!important}h1{font-size:15px;letter-spacing:1px}small{font-size:8px}svg{display:none}aside,#zoom{right:9px}button{padding:0 8px;font-size:12px;height:35px}aside b{margin-right:5px}#zoom{bottom:calc(87px + env(safe-area-inset-bottom))}#zoom button{width:36px}#hint{font-size:10px}nav{max-width:98vw;overflow-x:auto}nav button{padding:0 7px}}
+@media(max-height:460px){#hint{display:none}nav,#zoom{bottom:10px}#zoom button{height:31px}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="南一楼片区连续地图，拖动平移，滚轮或双指缩放"></canvas>
+<header class="panel"><svg width="40" height="33" viewBox="0 0 24 20" shape-rendering="crispEdges"><path fill="#23433c" d="M0 19V9h2V7h4V4h2V2h8v2h2v3h4v2h2v10Z"/><path fill="#d06539" d="M2 10V9h6V6h1V4h6v2h1v3h6v1z"/><path fill="#ffe1ac" d="M2 12h6V8h8v4h6v5H2z"/><path fill="#284043" d="M4 13h2v2H4zm5 0h1v4H9zm2-1h2v5h-2zm3 1h1v4h-1zm4 0h2v2h-2z"/></svg><div><h1>像素华科</h1><small>南一楼片区</small></div></header>
+<aside class="panel" aria-label="像素对比"><button id="a" aria-pressed="true"><b>A</b>原像素</button><button id="b" aria-pressed="false"><b>B</b>边长减半</button></aside>
+<nav class="panel" aria-label="在同一张图中定位"><button>全景</button><button>图书馆</button><button>校史馆</button><button>南一楼</button><button>雕像</button><button>关山口</button></nav>
+<div class="panel" id="zoom"><button id="plus" aria-label="放大">+</button><button id="level" title="回到一倍缩放">100%</button><button id="minus" aria-label="缩小">−</button></div>
+<div id="hint">拖动平移 · 滚轮或双指缩放 · 点 A / B 原位对比</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('scene'),ctx=cv.getContext('2d',{alpha:false});
+const layers=[new Image(),new Image()];
+const W=2400,H=1200;
+let w,h,px,z=0,x=1390,y=605,mode=0,ready=false,focus=3,pending=false;
+const pins=[[1200,600,2400,1200],[334,491,640,425],[942,391,524,332],[1390,605,566,351],[1500,660,230,138],[1848,842,558,355]];
+const buttons=Array.from(document.querySelectorAll('nav button'));
+const fit=()=>Math.min(w/W,h/H);
+const clamp=(a,l,u)=>Math.min(Math.max(a,l),u);
+function render(){
+ pending=false;if(!ready)return;
+ const zx=w/(2*z),zy=h/(2*z);
+ x=zx>=W/2?W/2:clamp(x,zx,W-zx);y=zy>=H/2?H/2:clamp(y,zy,H-zy);
+ ctx.fillStyle='#a6cdc1';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.imageSmoothingEnabled=z*px<(mode+1)*.94;
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(layers[mode],Math.round((w/2-x*z)*px),Math.round((h/2-y*z)*px),Math.round(W*z*px),Math.round(H*z*px));
+ $('level').textContent=Math.round(z*100)+'%';
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(focus===i)));
+}
+function draw(){if(!pending){pending=true;requestAnimationFrame(render)}}
+function locate(i){
+ const [u,v,a,b]=pins[i];x=u;y=v;focus=i;
+ z=i===0?fit():clamp(Math.min(w/a,Math.max(h-108,h*.68)/b),fit(),8);
+ draw()
+}
+function size(){
+ w=innerWidth;h=innerHeight;px=Math.min(2,window.devicePixelRatio||1);
+ cv.width=Math.round(w*px);cv.height=Math.round(h*px);
+ if(focus>=0)locate(focus);else{z=Math.max(z,fit());draw()}
+}
+function change(m){
+ mode=m;$('a').setAttribute('aria-pressed',String(!mode));$('b').setAttribute('aria-pressed',String(!!mode));draw()
+}
+function zoom(f,u=w/2,v=h/2){
+ const nz=clamp(z*f,fit(),12);
+ x+=(u-w/2)*(1/z-1/nz);y+=(v-h/2)*(1/z-1/nz);
+ z=nz;focus=-1;draw()
+}
+buttons.forEach((b,i)=>b.onclick=()=>locate(i));
+$('a').onclick=()=>change(0);$('b').onclick=()=>change(1);
+$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(1/1.4);$('level').onclick=()=>zoom(1/z);
+const touches=new Map();
+function gesture(){
+ const [[a,b],[c,d]=[a,b]]=touches.values();return [(a+c)/2,(b+d)/2,Math.hypot(a-c,b-d)]
+}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{
+ if(!touches.has(e.pointerId))return;
+ const [u,v,r]=gesture();touches.set(e.pointerId,[e.clientX,e.clientY]);
+ const [a,b,d]=gesture();x+=(u-a)/z;y+=(v-b)/z;focus=-1;if(r&&d)zoom(d/r,a,b);else draw()
+};
+cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=e=>touches.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.deltaMode?.035:.002)),e.clientX,e.clientY)},{passive:false});
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.key.toLowerCase();
+ if(k==='a'||k==='b')change(+(k==='b'));
+ else if(k==='0'||k==='f')locate(0);
+ else if(k==='+'||k==='=')zoom(1.4);
+ else if(k==='-')zoom(1/1.4);
+ else if(k.startsWith('arrow')){x+=({arrowleft:-50,arrowright:50}[k]||0)/z;y+=({arrowup:-50,arrowdown:50}[k]||0)/z;focus=-1;draw()}
+ else return;
+ e.preventDefault()
+});
+window.addEventListener('resize',size);size();
+let loaded=0;
+for(const im of layers){
+ im.onload=()=>{if(++loaded===2){ready=true;draw()}};
+ im.onerror=()=>{$('hint').textContent='加载失败，请用浏览器打开下载的完整 HTML 文件。'}
+}
+layers[0].src='data:image/png;base64,~LOW~';
+layers[1].src='data:image/png;base64,~HIGH~';
+</script>
+</body></html>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>找到我的那扇窗 · 像素华科</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101f2b;color:#faf1d7;font:15px/1.6 system-ui,"PingFang SC",sans-serif}
+main{max-width:1240px;margin:auto;padding:3vw}header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header{border-bottom:1px solid #415059;padding-bottom:14px;margin-bottom:28px}b{color:#ffcd84}small,footer,p{color:#adc3c7;font-size:13px}
+h1{font-size:clamp(25px,3.3vw,42px);letter-spacing:.03em;margin:0 0 18px;line-height:1.3}
+main>section{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+article{min-width:0}canvas{display:block;width:100%;image-rendering:pixelated;touch-action:manipulation;cursor:crosshair;background:#24374a}
+aside{padding:20px;background:#1a3040;border:1px solid #334957}hr{border:0;border-top:1px solid #415562;margin:18px 0}
+.bar{margin:12px 0}.row{justify-content:flex-start}button,select{color:#f8edd9;background:#233e4e;border:1px solid #46606d;padding:9px 12px;font:inherit;border-radius:5px;cursor:pointer}
+button:hover,select:hover{border-color:#ffcf89}button[aria-pressed=true],.gold{background:#ffd193;color:#162637;border-color:#ffd193;font-weight:bold}
+button:disabled{cursor:default;opacity:.5}#save{width:100%;margin-top:15px}#colors button{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid #162937}#colors button[aria-pressed=true]{outline:2px solid #fff8e0}input{width:34px;height:31px;border:0;background:none;cursor:pointer}
+#selected{font-size:18px;display:block;margin:6px 0}#windows{width:100%;margin:6px 0 10px}footer{margin-top:18px}p{margin:8px 0}#status{color:#ffcf89}
+@media(max-width:850px){main>section{grid-template-columns:1fr;gap:8px}main{padding:16px}header{margin-bottom:18px}aside{padding:14px}.bar button,select{font-size:14px;padding:8px}#colors{gap:12px}h1{margin-bottom:12px}}
+</style></head>
+<body><main>
+<header><strong><b>▦</b>　像素华科　/　WINDOWS</strong><small id="network">单机体验 · 无需登录</small></header>
+<h1>找到我的那扇窗</h1>
+<section><article>
+<canvas id="art" width="480" height="310" aria-label="可点击窗户的虚构样楼，也可用下方列表选窗"></canvas>
+<div class="bar"><button id="prev">↶ 转 90°</button><strong id="view"></strong><button id="next">转 90° ↷</button></div>
+<div class="row">
+<select id="light" aria-label="时段"><option>夜晚</option><option>日落</option><option>白天</option><option>武汉时间</option></select>
+<select id="season" aria-label="季节"><option>春 · 石楠</option><option>夏 · 浓荫</option><option selected>秋 · 梧桐</option><option>冬 · 疏枝</option></select>
+<button id="rain" aria-pressed="false">下雨</button><button id="pause">暂停动态</button>
+</div>
+<p>虚构样楼 · 用来测试四面选窗。四季、雨景和日落均为艺术模拟。</p>
+</article><aside>
+<small>01　点一下窗户，或从列表中选择</small>
+<b id="selected" aria-live="polite"></b>
+<select id="windows" aria-label="选择一扇窗"></select>
+<div class="row"><button id="locate">看我的窗</button><button id="clear">熄灯</button></div>
+<hr>
+<small>02　选一束光</small>
+<div id="colors" class="bar"><input type="color" value="#ffca69" id="color" aria-label="自定义窗色"></div>
+<button id="save" class="gold">保存夜景明信片 ↓</button>
+<p>明信片只画你的灯。画面保留建筑外观和所选窗位，分享图片前请确认。</p>
+<hr>
+<small>03　一起点灯</small>
+<p id="privacy">默认仅保存在此浏览器。联机版可自愿展示窗位和颜色，其他人也能点亮同一扇窗。</p>
+<button id="share" disabled>展示 10 分钟</button>
+<p id="status" role="status">本地模式 · 灯光仅自己可见</p>
+</aside></section>
+<footer>像素华科　/　技术样片 01　·　示例窗号与真实楼栋、宿舍、个人无对应关系。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('art'),g=canvas.getContext('2d');
+const faces=['W','S','E','N'],names=['西','南','东','北'],labels=['西南','东南','东北','西北'];
+const widths=[6,10,6,10],panes=[],byId=new Map();
+for(let f=0;f<4;f++)for(let level=1;level<=5;level++)for(let col=1;col<=widths[f];col++){
+  if(f===1&&level===1&&(col===5||col===6))continue;
+  const id='lab1-'+faces[f]+'-'+level+'-'+col;
+  const label=names[f]+'面 · '+level+' 楼 · '+col+' 号窗';
+  const pane={id,label,f,level,col};panes.push(pane);byId.set(id,pane);
+  $('windows').add(new Option(label,id));
+}
+const empty=new Option('未点亮，选择窗户','');$('windows').add(empty,0);
+const key='hust-window-lab-1';
+let angle=0,chosen=null,color='#ffca69',rain=false,stopped=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hits=[],lights={},online=false,delta=0,stamp=0,session='',published=false,busy=false;
+try{
+  const pref=JSON.parse(localStorage.getItem(key));
+  if(pref&&byId.has(pref.id)&&/^#[a-f0-9]{6}$/i.test(pref.color)){
+    chosen=byId.get(pref.id);angle=chosen.f;color=pref.color;
+  }
+}catch{}
+function tile(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function line(x,y,u,v,c){
+ const n=Math.max(1,Math.abs(u-x),Math.abs(v-y));
+ for(let j=0;j<=n;j++)tile(x+(u-x)*j/n,y+(v-y)*j/n,1,1,c);
+}
+function diamond(x,y,w,h,c){
+ for(let k=-h;k<=h;k++){let r=Math.round(w*(1-Math.abs(k)/h));tile(x-r,y+k,2*r+1,1,c)}
+}
+function disk(x,y,r,c){
+ for(let i=-r;i<=r;i++){let a=Math.floor(Math.sqrt(r*r-i*i));tile(x-a,y+i,2*a+1,1,c)}
+}
+function noise(i){const n=Math.sin(i*137.71+3)*45422.912;return n-Math.floor(n)}
+function tree(x,y,s,season,night,i){
+ const palettes=[['#296155','#579358','#95ba69'],['#195652','#348064','#6dae65'],['#944531','#d77a33','#f9ba45'],['#694e4a','#916450','#ad8e6a']];
+ const p=palettes[season];g.save();g.globalAlpha=night?.74:1;
+ tile(x-2,y-s,4,s,'#432f33');tile(x-2,y-s,1,s,'#976445');
+ for(let j=-2;j<=2;j++){
+   let a=x+j*s*.21,b=y-s+Math.abs(j)*3;
+   line(x,y-s*.42,a,b,'#563d35');line(a,b,a+4,b-7,'#563d35');
+   if(season===3)continue;
+   let r=Math.round(.25*s);
+   for(let n=0;n<15;n++){
+     let dx=Math.floor((noise(i+j+n*2)-.5)*r*2),dy=Math.floor((noise(i-j+n*8)-.5)*r*2);
+     disk(a+dx,b+dy,Math.floor(r*.58),p[dy>2?0:dx<-1?2:1]);
+     if(!season&&n%3===0){tile(a+dx,b+dy,3,2,'#fff6d9');tile(a+dx+2,b+dy-1,2,1,'#fff6d9')}
+   }
+ }
+ g.restore();
+}
+function draw(t,card=false){
+ const mode=$('light').selectedIndex,hour=new Date(t+8*36e5).getUTCHours();
+ const phase=card?0:mode===3?(hour<6||hour>=19?0:hour>=17?1:2):mode;
+ const night=phase===0,season=$('season').selectedIndex;
+ const sky=[['#10213e','#35486f'],['#8d7397','#ffbb77'],['#63b6d6','#e3e9c6']][phase];
+ const gradient=g.createLinearGradient(0,0,0,153);gradient.addColorStop(0,sky[0]);gradient.addColorStop(1,sky[1]);g.fillStyle=gradient;g.fillRect(0,0,480,310);
+ if(!rain){
+   if(night)for(let j=0;j<92;j++)tile(noise(j)*480,noise(j+110)*105,j%9?1:2,1,'#d5d9bb');
+   disk(399,night?36:phase===1?82:41,night?11:18,night?'#fff0bd':'#fff2b3');
+ }
+ for(let x=0;x<480;x++){
+   const h=Math.round(108+Math.sin(x*.035)*9+Math.sin(x*.012)*14+noise(x)*3);
+   tile(x,h,1,70,night?'#283858':phase===1?'#956169':'#699492');
+ }
+ for(let j=0;j<30;j++){
+   const x=j*17,h=Math.floor(8+noise(j)*34);tile(x,158-h,16,h,night?'#1d2e49':'#7c8986');
+   for(let a=1;a<4;a++)for(let k=4;k<h-2;k+=6)tile(x+a*4,158-k,2,2,night&&noise(j*a+k)>.75?'#dbac72':'#455772');
+ }
+ tile(0,154,480,156,night?'#214343':season===2?'#938345':'#659354');
+ for(let j=0;j<22;j++)tree(j*24,165,15+Math.floor(noise(j)*15),season,night,j);
+ for(let k=0;k<1450;k++)tile(noise(k)*480,155+noise(22+k)*155,2,1,night?'#2e5050':'#958e57');
+ for(let x=0;x<480;x++){
+   const h=Math.round(275-(x-240)*.17);
+   tile(x,h-6,1,37,night?'#526072':'#d9bc98');tile(x,h,1,26,night?'#344259':'#777c86');
+   if(x%27<14)tile(x,h+13,1,1,night?'#8c949e':'#dad7ba');
+ }
+ for(let j=0;j<6;j++)tree(j<3?13+j*20:423+(j-3)*21,192+(j%3)*18,32+j%3*6,season,night,9+j);
+ const a=card?chosen.f:angle,b=(a+1)%4,L=widths[a]*18,R=widths[b]*18,X=240+(L-R)/2,Y=258;
+ const outline='#17263a',trim=night?'#978782':phase===1?'#ffd298':'#f1e3c6';
+ diamond(240,188,172,86,night?'#485060':'#c2af87');
+ // A small paved forecourt with a lamp on each side.
+ for(let j=0;j<6;j++)line(240+2*j,273-j,400+2*j,193-j,night?'#384157':'#ad9670');
+ for(const x of [94,386]){
+  let y=x===94?237:218;
+  tile(x-1,y-23,3,25,outline);tile(x-3,y,7,3,outline);
+  tile(x-3,y-29,7,7,outline);tile(x-2,y-28,5,5,night?'#ffdc93':trim);
+  tile(x-4,y-30,9,2,outline);
+  if(night){disk(x,y-26,10,'#ffbb5521');disk(x,y-26,6,'#ffcb7c35')}
+ }
+ hits=[];
+ for(const [f,x0,y0,sign] of [[a,X-L,Y-L/2,1],[b,X,Y,-1]]){
+   const len=widths[f]*18,base=(x)=>y0+Math.floor(x/2)*sign;
+   const rect=(x,z,w,h,c)=>{for(let i=x;i<x+w;i++)tile(x0+i,base(i)-z-h,1,h,c)};
+   rect(0,0,len,97,outline);rect(1,1,len-2,95,(night?['#764e4b','#503946']:phase===1?['#da8052','#92504a']:['#c57654','#945047'])[sign===1?0:1]);
+   for(let j=0;j<=5;j++){rect(0,j*18,len,2,trim);rect(0,j*18+2,len,1,outline)}
+   for(let i=0;i<len;i+=18){
+     rect(i,2,2,88,night?'#493949':'#a35c45');
+     if(i%54===0)rect(i,2,1,89,trim);
+   }
+   for(let k=0;k<5;k++){
+     for(let m=0;m<4;m++)rect(Math.floor(noise(k*29+m)*len*.93),k*18+3+m*4,3,1,night?'#946058':'#d88969');
+   }
+   for(const w of panes){
+     if(w.f!==f)continue;
+     const x=(w.col-1)*18+4,z=(w.level-1)*18+5;
+     const mine=w===chosen;
+     const ambient=phase===1&&noise(w.level*13+w.col*29+f)>.6;
+     const light=mine?color:card?null:(lights[w.id]||(ambient?'#ffc585':null));
+     rect(x-1,z-1,12,13,outline);rect(x,z,10,11,light||(night?'#223149':phase===1?'#564c60':'#335775'));
+     rect(x,z+9,10,2,light?'#fff5d9':night?'#3d4561':'#74a3aa');rect(x+5,z,1,11,outline);
+     rect(x-2,z-2,14,1,mine?'#ffdda2':trim);
+     if(light){g.save();g.globalAlpha=.2;rect(x-3,z-3,16,17,light);g.restore();
+       const mid=x0+x+5,hy=base(x+5)-z-5;
+       disk(mid,hy,11,light+'19');disk(mid,hy,15,light+'0c');
+       rect(x-1,z-1,12,1,light)}
+     if(!card)hits.push({w,x:x0+x,y:base(x)-z,sign});
+   }
+   if(f===1){
+     rect(76,1,28,16,outline);rect(79,1,22,13,night?'#263049':'#5c747c');
+     for(let i=0;i<3;i++)rect(83+i*7,1,1,13,trim);
+     for(let i=0;i<4;i++)rect(76+8*i,1,2,15,trim);
+     rect(72,16,36,2,trim);rect(72,14,36,2,outline);
+     for(let j=0;j<4;j++){
+       const off=(j+1)*2;
+       for(let i=72-j;i<=108+j;i++)tile(x0+i+sign*off,base(i)+off,1,2,j%2?trim:night?'#555369':'#9b8064');
+     }
+     rect(70,91,40,3,night?'#c39565':'#a04430');
+   }
+   rect(0,93,len,3,trim);
+ }
+ // Project roof fixtures from fixed west/east and north/south coordinates.
+ function roofPoint(u,v){
+   const i=[v,u,108-v,180-u][a],j=[u,108-v,180-u,v][a];
+   return [X-L+i+j,Y-97-L/2+(i-j)/2];
+ }
+ for(let i=0;i<L;i++)for(let j=0;j<R;j+=2)tile(X-L+i+j,Y-97-L/2+(i-j)/2,2,2,night?'#6c6571':'#d2b796');
+ for(const u of [8,172])line(...roofPoint(u,6),...roofPoint(u,102),trim);
+ for(const v of [6,102])line(...roofPoint(8,v),...roofPoint(172,v),trim);
+ for(const [u,v,size,h] of [[48,70,16,13],[125,36,9,6],[148,36,9,6]]){
+   const [x,y]=roofPoint(u,v);
+   for(let k=0;k<h;k++)diamond(x,y-k,size*2,size,night?'#463f50':'#967264');
+   diamond(x,y-h,size*2,size,trim);diamond(x,y-h,size*2-4,size-2,night?'#7e7781':'#bdac96');
+ }
+ for(let j=0;j<3;j++)tree(j*25+10,287-j*6,39-j*4,season,night,3+j);
+ 
+ if(season===2)for(let j=0;j<60;j++)tile(noise(j)*480,245+noise(j+2)*64,2,1,'#d39949');
+ if(!card){
+   const n=hour===8?16:4;
+   for(let j=0;j<n;j++){
+     const x=Math.floor((t/36+j*137)%504)-12,y=Math.round(282-(x-240)*.17)+j%3*5;
+     disk(x-4,y,3,outline);disk(x+4,y,3,outline);line(x-4,y,x+3,y-3,trim);
+     tile(x-2,y-7,5,5,['#db7762','#efd277','#67bfd4'][j%3]);tile(x,y-10,3,3,'#ecd09a');
+   }
+ }
+ if(rain){
+  tile(0,0,480,310,'#28426544');
+  for(let j=0;j<245;j++){
+   let y=(noise(j)*320+t/14)%320;
+   line(noise(j+9)*500-y*.08,y,noise(j+9)*500-y*.08-1,y+5,'#bad9eb70');
+  }
+ }
+}
+function update(){
+ $('selected').textContent=chosen?chosen.label:'点一扇喜欢的窗';
+ $('windows').value=chosen?.id||'';$('color').value=color;
+ $('view').textContent=labels[angle]+'视角 · '+names[angle]+' / '+names[(angle+1)%4]+'面';
+ $('locate').disabled=$('save').disabled=$('clear').disabled=!chosen;
+ $('pause').textContent=stopped?'播放动态':'暂停动态';
+ $('rain').setAttribute('aria-pressed',rain);
+ for(const el of $('colors').querySelectorAll('button'))el.setAttribute('aria-pressed',el.dataset.color===color);
+ $('share').disabled=busy||(!published&&(!online||!chosen||!session));
+ $('share').textContent=published?'撤回已展示的灯':'展示 10 分钟';
+ draw(stopped?stamp:Date.now()+delta);
+}
+function choose(w,c=color){
+ chosen=w;color=c;
+ try{if(w)localStorage.setItem(key,JSON.stringify({id:w.id,color}));else localStorage.removeItem(key)}
+ catch{$('privacy').textContent='浏览器未允许保存偏好，本次选择仅本页有效。'}
+ update();
+}
+function rotate(step){angle=(angle+step+4)%4;update()}
+$('prev').onclick=()=>rotate(-1);$('next').onclick=()=>rotate(1);
+$('locate').onclick=()=>{angle=chosen.f;update()};
+$('windows').onchange=()=>{const w=byId.get($('windows').value);if(w)angle=w.f;choose(w||null)};
+$('clear').onclick=()=>choose(null);
+$('rain').onclick=()=>{rain=!rain;update()};
+$('light').onchange=$('season').onchange=update;
+$('pause').onclick=()=>{stopped=!stopped;stamp=Date.now()+delta;update()};
+canvas.onclick=e=>{
+ const box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)*480/box.width,y=(e.clientY-box.top)*310/box.height;
+ let best=null,dist=Infinity;
+ for(const p of hits){
+   const dx=x-p.x-5,dy=y-p.y+5.5-p.sign*dx/2-p.sign*2.5;
+   if(Math.abs(dx)<8&&Math.abs(dy)<8&&dx*dx+dy*dy<dist){best=p.w;dist=dx*dx+dy*dy}
+ }
+ if(best)choose(best);
+};
+for(const [c,title] of [['#ffca69','琥珀'],['#ff8292','玫瑰'],['#7ef6cf','薄荷'],['#84bcff','晴空'],['#cf9aff','紫藤']]){
+ const el=document.createElement('button');el.title=title;el.setAttribute('aria-label',title);
+ el.dataset.color=el.style.background=c;el.onclick=()=>choose(chosen,c);$('colors').insertBefore(el,$('color'));
+}
+$('color').oninput=()=>choose(chosen,$('color').value);
+$('save').onclick=()=>{
+ if(!chosen)return;
+ const out=document.createElement('canvas');out.width=1440;out.height=1200;
+ const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;draw(Date.now()+delta,true);
+ ctx.drawImage(canvas,0,0,1440,930);ctx.fillStyle='#10213b';ctx.fillRect(0,930,1440,270);
+ ctx.fillStyle='#ffe2af';ctx.font='bold 60px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';ctx.fillText('今晚，这里还有一盏灯。',75,1055);
+ ctx.fillStyle='#c5d3db';ctx.font='32px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';ctx.fillText('像素华科   /   找到我的那扇窗',78,1139);ctx.textAlign='right';ctx.fillText('样楼纪念卡    01',1360,1139);
+ const a=document.createElement('a');a.download='我的那扇窗.png';a.href=out.toDataURL('image/png');a.click();update();
+};
+const api='/api/twin-lab';
+let rev=0;
+async function sync(action='read'){
+ if(!/^https?:$/.test(location.protocol))return;
+ if(action==='read'&&busy)return;
+ const ticket=++rev,writing=action!=='read';
+ if(writing){busy=true;update()}
+ try{
+  const options={cache:'no-store',signal:AbortSignal.timeout(6000)};
+  if(writing||session){
+   options.method='POST';options.headers={'Content-Type':'application/json'};
+   options.body=JSON.stringify({action,session,...(action==='show'?{id:chosen.id,color}:{})});
+  }
+  const start=Date.now(),r=await fetch(api,options);
+  if(!r.ok)throw Error('unavailable');
+  const v=await r.json();
+  if(ticket!==rev||v.version!=='window-lab-1')return;
+  delta=v.now-(Date.now()+start)/2;lights=v.lights;online=true;published=!!v.mine;
+  $('network').textContent='共享样楼 · '+Object.keys(lights).length+' 扇窗正在展示';
+  $('status').textContent=published?'已展示 '+byId.get(v.mine.id).label+'，剩余约 '+Math.ceil((v.mine.until-v.now)/60000)+' 分钟。改色或熄灯只改本机，点上方撤回可结束展示。':'仅自己可见 · 未展示';
+ }catch{
+  if(ticket!==rev)return;
+  online=false;lights={};$('network').textContent='单机体验 · 共享服务不可用';
+  $('status').textContent=writing||published?'未能确认展示状态，请重新连接核对。已展示的灯最多保留 10 分钟。':'本地模式 · 灯光仅自己可见';
+ }finally{if(ticket===rev){busy=false;update()}}
+}
+$('share').onclick=()=>{
+ if(published)return sync('hide');
+ if(online&&chosen&&confirm('展示 '+chosen.label+' 及当前颜色 10 分钟？所有连接此样楼的人都能看到并可能截图。'))sync('show');
+};
+try{
+ session=sessionStorage.getItem(key);
+ if(!session){
+  session=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');
+  sessionStorage.setItem(key,session);
+ }
+}catch{session=''}
+stamp=Date.now();update();sync();
+setInterval(()=>{if(!document.hidden)sync()},5000);
+setInterval(()=>{if(!stopped&&!document.hidden)draw(Date.now()+delta)},100);
+</script></body></html>

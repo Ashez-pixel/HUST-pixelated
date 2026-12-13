@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>像素华科 · 森林大学</title>
+<style>
+:root{--ink:#263b3e;--paper:#fff6d8;--green:#256654;--shade:#cdb895;--pad:20px}
+*{box-sizing:border-box}
+body{margin:0;background:#9ec9bd;color:var(--ink);font:600 14px 'PingFang SC','Microsoft Yahei',sans-serif;user-select:none;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;image-rendering:pixelated}
+#view:active{cursor:grabbing}
+button{cursor:pointer;font:inherit;color:inherit;border:none;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;min-width:40px;height:42px;gap:7px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ec8939;outline-offset:-3px}
+button:hover{background:#efdfb7}button:active{transform:translateY(1px)}
+.hud{position:fixed;display:flex;align-items:center;background:var(--paper);border:2px solid var(--ink);box-shadow:inset 2px 2px #fffef4,inset -2px -3px var(--shade),0 3px 0 #233e41bb,2px 5px 0 #1b433c40;border-radius:5px;overflow:hidden}
+#brand{top:calc(var(--pad) + env(safe-area-inset-top));left:var(--pad);gap:12px;padding:9px 15px 10px 12px;cursor:pointer;height:auto}
+h1{margin:0;font-size:21px;line-height:25px;letter-spacing:3px;font-weight:900}
+small{display:block;font:bold 10px/13px monospace;letter-spacing:1px;text-align:left;color:var(--green)}
+#crest{width:44px;height:38px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+#actions{right:var(--pad);top:calc(var(--pad) + env(safe-area-inset-top))}
+.hud button+button{border-left:1px solid #cabf9c}
+#labels{padding:0 12px}#labels[aria-pressed=true],.on{background:var(--green);color:var(--paper);box-shadow:inset 0 -3px #16453e}
+#zoom{right:var(--pad);bottom:calc(36px + env(safe-area-inset-bottom));flex-direction:column}
+#zoom button{width:44px;border:none;border-bottom:1px solid #cebe97;font:600 22px monospace}
+#zoom #scale{font:700 12px monospace;height:29px}
+#picker{bottom:calc(36px + env(safe-area-inset-bottom));left:var(--pad)}
+#choose{min-width:144px;justify-content:space-between;padding:0 12px}
+#places{display:none;bottom:calc(94px + env(safe-area-inset-bottom));left:var(--pad);max-height:calc(100% - 217px);overflow:auto;padding:5px;min-width:229px}
+#places.open{display:block}
+#list button{width:100%;justify-content:flex-start;padding:0 10px;border:none}
+#places span{font:12px monospace;opacity:.7}
+#pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;pointer-events:auto;white-space:nowrap;transform:translate(-50%,-100%);height:26px;border:1.5px solid #273c3c;background:#fffae5f2;padding:0 8px;box-shadow:0 2px #273c3c80;border-radius:3px;font-size:12px}
+.pin:after{content:"";position:absolute;top:100%;left:calc(50% - 4px);border:5px solid transparent;border-top:7px solid var(--ink)}
+.pin:active{transform:translate(-50%,-100%)}
+.pin.active{background:#ffc04c}
+#credits{position:fixed;bottom:env(safe-area-inset-bottom);right:0;background:#fff6d8d9;font:11px/19px sans-serif;padding:0 7px}
+a{color:inherit}#loading{top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 24px;letter-spacing:2px}
+@media(max-width:600px){:root{--pad:12px}#brand{padding:6px 8px;gap:6px}#crest{width:33px;height:30px}h1{font-size:17px;letter-spacing:2px;line-height:20px}small{font-size:8px;line-height:10px}#labels{font-size:0;gap:0;padding:0}#choose{min-width:124px;padding:0 9px}#places{min-width:208px}.pin{font-size:11px;height:24px}#credits{font-size:10px}}
+@media(max-height:430px){:root{--pad:8px}#zoom button{height:34px}#places{max-height:calc(100% - 165px)}}
+#tiles{position:fixed;inset:0;opacity:.5;pointer-events:none;overflow:hidden}
+#tiles img{position:absolute}
+#mode{padding:0 10px}
+#audit{display:none;right:var(--pad);top:calc(77px + env(safe-area-inset-top));padding:0 9px;gap:8px}
+#mix{display:none;width:clamp(75px,24vw,175px);accent-color:var(--green)}
+#status{position:fixed;right:0;top:calc(129px + env(safe-area-inset-top));font:12px/18px sans-serif;background:#fff6d8ee;max-width:100%}
+@media(max-width:365px){#crest{display:none}#brand{padding:6px}#mode{padding:0 6px}}
+#treeLayer[aria-pressed=true]{background:var(--green);color:var(--paper)}
+#orientation{font-size:12px;gap:1px;padding:0 6px;min-width:0}
+#needle{width:21px;height:21px;transform:rotate(-63.435deg);stroke:none}
+#audit{padding:0 7px;font-size:13px}
+@media(max-width:540px){#orientation{position:fixed;top:calc(71px + env(safe-area-inset-top));left:var(--pad);background:var(--paper);border:2px solid var(--ink);border-radius:4px;height:36px}#audit{top:calc(71px + env(safe-area-inset-top));gap:4px}#audit button{height:32px}#status{top:calc(111px + env(safe-area-inset-top))}}
+@media(max-height:410px){#zoom button{height:30px}#zoom #scale{height:22px}}
+
+#layers{top:calc(94px + env(safe-area-inset-top));left:var(--pad)}
+#layers button{padding:0 11px;height:34px;font-size:13px}
+#info{position:fixed;bottom:calc(94px + env(safe-area-inset-bottom));left:var(--pad);padding:10px 13px;background:var(--paper);border:2px solid var(--ink);max-width:min(420px,75vw);border-radius:4px;box-shadow:0 3px #233e4180;line-height:1.55;pointer-events:none;white-space:pre-line}
+#info:empty,#resetOSM[hidden]{display:none}
+#places{z-index:3}
+@media(max-width:600px){
+ #layers{top:calc(72px + env(safe-area-inset-top));left:var(--pad)}
+ #layers button{padding:0 7px;font-size:12px;height:31px}
+ #orientation{display:none}
+ #audit{top:calc(117px + env(safe-area-inset-top))}
+ #status{top:calc(159px + env(safe-area-inset-top))}
+ #picker{bottom:calc(32px + env(safe-area-inset-bottom))}
+ #info{font-size:12px;bottom:calc(85px + env(safe-area-inset-bottom))}
+}
+@media(max-height:480px){#layers{top:76px}#layers button{height:28px}}
+#find{display:flex;padding:6px;gap:4px;align-items:center}
+#query{font:inherit;background:#fffdf2;border:1px solid #a59476;border-radius:3px;width:154px;padding:7px}
+#find button{width:auto;height:33px;padding:0 7px}
+#osmBox{color:var(--ink);background:var(--paper);max-width:min(420px,90vw);padding:20px;border:2px solid var(--ink);border-radius:5px;box-shadow:0 6px #294448}
+#osmBox::backdrop{background:#1b36387a}
+#osmBox p{line-height:1.7;font-weight:400;margin:10px 0}
+#osmBox button{padding:0 9px;border:1px solid #b9ab8b;border-radius:4px;display:inline-flex;margin:4px 4px 0 0}
+#osmBox button:first-of-type{background:var(--green);color:white}
+#osmMsg{min-height:1em;overflow-wrap:anywhere}
+#osmBox a{color:var(--green)}
+@media(max-width:355px){#layers button{padding:0 5px;font-size:11px}}
+@media(max-width:445px){#layers button{min-width:0;padding:0 6px;font-size:12px}#layers{max-width:calc(100vw - 24px)}}
+#bounds{padding:0 8px}#bounds[aria-pressed=true]{background:var(--green);color:var(--paper)}
+#key{display:none;position:fixed;top:calc(150px + env(safe-area-inset-top));left:var(--pad);padding:8px;background:var(--paper);border:2px solid var(--ink);border-radius:4px;font-size:12px;gap:9px}
+@media(max-width:600px){#key{top:calc(175px + env(safe-area-inset-top))}#mix{width:68px}}
+@media(max-width:385px){#layers button{padding:0 4px;font-size:11px}}
+</style></head>
+<body>
+<canvas id="view" aria-label="华中科技大学主校区像素地图，可拖动和缩放"></canvas>
+<div id="tiles"></div><div id="pins"></div>
+<button class="hud" id="brand" title="返回初始视角" aria-label="像素华科，返回初始视角">
+<svg id="crest" viewBox="0 0 24 20" style="shape-rendering:crispEdges;stroke:none">
+<path fill="#293d40" d="M0 19V9h2V7h4V4h2V2h8v2h2v3h4v2h2v10Z"/>
+<path fill="#d56537" d="M2 10V9h6V6h1V4h6v2h1v3h6v1z"/><path fill="#f5b354" d="M9 4h6v1H9zM2 9h5v1H2zm15 0h5v1h-5z"/>
+<path fill="#ffe0a0" d="M2 12h6V8h8v4h6v5H2z"/>
+<path fill="#293d40" d="M3 13h1v3H3zm2 0h1v3H5zm3 0h2v5H8zm3-1h2v6h-2zm3 1h2v5h-2zm4 0h1v3h-1zm2 0h1v3h-1zm-9-4h2v2h-2z"/></svg>
+<div><h1>像素华科</h1><small>PIXEL HUST</small></div></button>
+<div id="actions" class="hud">
+<button id="orientation" title="北向指示，点击切换视角" aria-label="切换正北俯视"><svg id="needle" viewBox="0 0 20 20"><path fill="#c54e32" d="M10 0 16 14 10 11 4 14Z"/><path fill="#254141" d="M4 14 10 11 16 14 10 20Z"/></svg>北</button>
+<button id="mode" title="切换正北俯视和斜视 (N)">俯视</button><button id="labels" aria-pressed="false" aria-label="地标名称" title="显示或隐藏地标名称 (L)"><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>地标</button>
+<button id="motion" aria-label="暂停动画" title="暂停动画"><svg viewBox="0 0 24 24"></svg></button>
+<button id="fit" title="查看全景 (F)" aria-label="查看全景"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</div>
+<div class="hud" id="audit"><button id="bounds" title="显示全校围墙、取景边缘与南侧道路" aria-pressed="false">边界</button><button id="sat" aria-pressed="false" title="联网加载 Esri 卫星影像，仅用于核对">卫星对照</button><input id="mix" type="range" min="0" max="100" value="50" aria-label="影像不透明度"></div><span id="status" role="status"></span>
+<div class="hud" id="picker">
+<button id="prev" aria-label="上一个地点"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+<button id="choose" aria-expanded="false" aria-controls="places"><svg viewBox="0 0 24 24"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zm7-3v15m6-12v15"/></svg><b id="caption">主校区</b><svg viewBox="0 0 24 24"><path d="m7 15 5-5 5 5"/></svg></button>
+<button id="next" aria-label="下一个地点"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+</div><nav class="hud" id="places" aria-label="地点"><form id="find"><input id="query" placeholder="楼号或名称 · H012" aria-label="查找楼栋" maxlength="48" autocomplete="off"><button type="submit">定位</button></form><div id="list"></div></nav>
+<div class="hud" id="zoom"><button id="treeLayer" title="显示或隐藏树木 (T)" aria-label="显示或隐藏树木" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 22v-7m0 1-3-3m3 1 3-3M7 18a5 5 0 0 1-2-9 7 7 0 0 1 14 0 5 5 0 0 1-2 9Z"/></svg></button><button id="plus" aria-label="放大">+</button><button id="scale" title="重置比例">100%</button><button id="minus" aria-label="缩小">−</button>
+<button id="home" title="初始视角 (H)" aria-label="初始视角"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg></button></div>
+<div class="hud" id="layers">
+<button id="all">全校</button><button id="focus">南一楼</button><button id="road">关山口</button><button id="sculpt">雕像</button><button id="import" title="本地读取 OSM XML 或 Overpass JSON">导入 OSM</button><button id="resetOSM" hidden>还原</button>
+</div><input id="file" type="file" hidden><div id="info" role="status"></div>
+<dialog id="osmBox">
+<strong>按片区核对 OpenStreetMap</strong>
+<p>可读取地图中心周围约 800 米见方的建筑和道路。在线读取会向 OpenStreetMap 发送这块区域的坐标。也可以直接选择本地的 OSM XML 或 Overpass JSON。</p>
+<p>重叠的原有轮廓会让位给导入的建筑，道路叠加显示。数据仅在本次打开时有效，每次导入替换上一次。</p>
+<button id="fetchArea">读取中心片区</button><button id="pickFile">选文件</button><button id="quit">关闭</button>
+<p id="osmMsg" role="status"></p>
+<a id="downloadArea" target="_blank" rel="noopener">下载中心片区</a>　<a href="https://api.openstreetmap.org/api/0.6/map?bbox=114.3955,30.5070,114.4318,30.5290" target="_blank" rel="noopener">下载全校范围</a>
+</dialog>
+<div id="key"><span style="color:#a64020">橙 · OSM 围墙</span><span style="color:#126475">青 · 取景边缘</span><span style="color:#804a9a">紫 · 南侧双向路</span></div>
+<div id="credits">围墙与路网 · 部分车道估绘　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="loading" class="hud">正在绘制校园…</div>
+<script>
+/* SCRIPT */
+</script></body></html>
