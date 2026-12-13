@@ -1,0 +1,22 @@
+# Local caches and configuration
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+*.osm
+*.osm.pbf
+*.zip
+
+# Historical exports and scratch previews
+/previews/
+/pixel-hust-v03.*
+/pixel-hust-v04.*
+/pixel-hust.png
+/*-v04.png
+/south-gate.png
+/south-plan.png
+/monument-v04.png
+/atlas/layout.new.json
