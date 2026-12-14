@@ -1,5 +1,5 @@
 const fs=require('node:fs'),sharp=require('sharp');
-const code=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('function explore')[0];
+const code=fs.readFileSync('pixel-hust-v05.html','utf8').split('<script>')[1].split('function explore')[0];
 const {paint,paintAtlas}=Function(code+';return {paint,paintAtlas}')();
 async function frame(s,name,left,top,width,height,zoom=1){
  let img=sharp(Buffer.from(s.pixels.buffer),{raw:{width:s.W,height:s.H,channels:4}})

@@ -3,7 +3,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent
 def read(path):
     return (root / path).read_text(encoding='utf8')
-code = '\n'.join(read(f'src/{stem}.js') for stem in ('raster','ground','intersection','campus','foliage'))
+
 # IDs refer to fixed reference contours. Unverified fields are intentionally blank.
 reference = json.loads(read('atlas/layout.json'))
 plan = json.loads(read('atlas/survey.json'))
@@ -31,9 +31,18 @@ with (root / 'atlas/buildings.csv').open(encoding='utf-8-sig', newline='') as f:
         if profile:
             plan['profiles'][key] = profile
     assert len(seen) == len(plan['buildings'])
-layout = json.dumps(plan, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
-code += '\n' + read('atlas/map.js').replace('/* LAYOUT */', layout)
-code += '\n' + read('atlas/boulevard.js') + '\n' + read('atlas/osm.js') + '\n' + read('src/explore.js')
-page = read('src/page.html').replace('/* SCRIPT */', code)
-(root / 'dist').mkdir(exist_ok=True)
-(root / 'dist' / 'index.html').write_text(page, encoding='utf8')
+from world.axis import compile_world
+def js(data):
+    return json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+data = compile_world(plan)
+renderer = read('world/renderer.js')
+for name in ('generic','library','south','canopy'):
+    marker = '/* '+name.upper()+' */'
+    assert renderer.count(marker)==1
+    renderer=renderer.replace(marker,read('world/'+('blocks' if name=='generic' else name)+'.js'))
+code='\n'.join(["'use strict';", 'const plan='+js(data)+';',
+    'const LIBRARY_BLOCKS='+read('world/library.json')+';', read('world/terrain.js'),
+    read('atlas/boulevard.js'),renderer,read('world/camera.js')])
+page=read('world/view.html').replace('/* SCRIPT */',code)
+(root/'dist').mkdir(exist_ok=True)
+(root/'dist'/'index.html').write_text(page,encoding='utf8')

@@ -1,7 +1,7 @@
 // A dependency-free test of the actual bundled script with an in-memory DOM.
 // This checks the camera and gesture logic, not browser layout.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const html=fs.readFileSync(__dirname+'/dist/index.html','utf8');
+const html=fs.readFileSync(__dirname+'/pixel-hust-v05.html','utf8');
 const code=html.match(/<script>([\s\S]+)<\/script>/)[1];
 let next,ctx={putImageData(){},drawImage(_,x,y,w,h){ctx.bounds=[x,y,w,h]},fillRect(){},beginPath(){},lineTo(){},moveTo(){},closePath(){},stroke(){},fill(){}};
 const element=()=>({children:[],style:{},dataset:{},replaceChildren(){this.children=[]},firstElementChild:{},classList:{toggle(k,v){this[k]=v},contains(k){return this[k]}},
