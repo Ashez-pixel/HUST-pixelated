@@ -40,11 +40,22 @@ river = json.loads(read('world/river.json'))
 index, = [i for i,g in enumerate(plan['water'])
           if g[0][0] == river['first'] and len(g[0]) == river['vertices']]
 data['river'] = dict(index=index, way=river['way'], drop=river['drop'])
+# Official campus art gives useful floor and massing cues, not verified
+# window schedules. Keep those estimates separate from survey overrides.
+west = json.loads(read('world/west.json'))
+assert set(west) <= {u['id'] for u in data['units']}
+for unit in data['units']:
+    if unit['id'] in west:
+        record=west[unit['id']]
+        unit['west']=record
+        if record.get('name') and not unit['name']: unit['name']=record['name']
 from world.profile import assign
 assign(data['units'],json.loads(read("world/facades.json")))
 openings = json.loads(read('world/openings.json'))
 assert set(openings) <= {u['id'] for u in data['units']}
 for unit in data['units']:
+    if 'west' in unit:
+        unit['design']['levels']=unit['west']['n']
     if unit['id'] in openings:
         unit['openings'] = openings[unit['id']]
     for key,rows in unit.get('openings',{}).get('edges',{}).items():
@@ -54,12 +65,12 @@ for unit in data['units']:
         assert len(rows)<=unit['design']['levels']
         assert all(row is None or (row and set(row)<=set('W-DL')) for row in rows)
 renderer = read('world/renderer.js')
-for name in ('generic','library','south','canopy','details'):
+for name in ('generic','library','south','canopy','details','west','west-field'):
     marker = '/* '+name.upper()+' */'
     assert renderer.count(marker)==1
     renderer=renderer.replace(marker,read('world/'+('blocks' if name=='generic' else name)+'.js'))
 code='\n'.join(["'use strict';", 'const plan='+js(data)+';',
-    'const LIBRARY_BLOCKS='+read('world/library.json')+';', read('world/terrain.js'),read('world/east.js'),
+    'const LIBRARY_BLOCKS='+read('world/library.json')+';', read('world/terrain.js'),read('world/east.js'),read('world/west-masses.js'),
     'const PLANTING='+read('world/planting.json')+';',read('world/trees.js'),read('world/light.js'),read('world/night.js'),
     read('atlas/boulevard.js'),renderer,read('world/camera.js')])
 page=read('world/view.html').replace('/* SCRIPT */',code)

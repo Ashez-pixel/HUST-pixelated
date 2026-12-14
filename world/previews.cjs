@@ -12,6 +12,12 @@ async function main(){
  const out='world/';
  const shot=async(name,d,x,y,z,w,h,scale,night=false)=>frame(d,x,y,z,w,h,true,night)
   .resize({width:w*scale,kernel:'nearest'}).png().toFile(out+name+'.png');
+ if(!process.argv.includes('--east')){
+  await shot('west-dining',3,-779,-439,11,868,473,2);
+  await shot('west-labs',3,-715,-57,14,966,460,2);
+  await shot('west-field',3,-735,-238,7,1190,680,1);
+  if(process.argv.includes('--west'))return
+ }
  await shot('yunyuan',3,1745,-682,11,554,304,3);
  await shot('dorm5',0,1789,-684,11,332,207,4);
  await shot('canteen',3,1699,-702,6,345,219,4);

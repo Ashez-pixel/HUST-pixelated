@@ -101,6 +101,27 @@ for(let d=0;d<5;d++)for(const [x,y,z,night] of [[1639,-337,0,false],[1707,-694,6
  }
 }
 console.log('Verified balcony divisions, louvers, lighted shop, river, bridge decks and crops.');
+const westUnits=m.units.filter(u=>u.west);
+assert.equal(westUnits.length,23);
+assert.equal(building('H025').name,'西一学生食堂');
+assert.equal(building('H064').west.partial,true);
+for(const u of westUnits){
+ assert(u.parts.length&&u.parts[0].ring===u.rings[0]);
+ assert.equal(u.parts[0].levels,u.west.n);
+ assert.equal(u.levels,u.west.n);
+ assert(u.parts.every(p=>p.top>p.base&&p.ring.length>2));
+}
+for(const d of [0,1,2,3,4])for(const night of [true,false]){
+ for(const [x,y] of [[-779,-439],[-710,-253],[-713,-33]]){
+  const [u,v]=project(x,y,12,d).map(Math.round);
+  const a=render(m,d,true,u-255,v-136,510,272,night);
+  const b=render(m,d,true,u-124,v-89,248,178,night);
+  for(let j=0;j<178;j++)for(let i=0;i<248;i++)
+   if(b.pixels[j*248+i]!==a.pixels[(j+47)*510+i+131])
+    assert.fail('West crop mismatch '+[x,d,night,i,j]);
+ }
+}
+console.log('West campus: 23 profiles, same source footprints, 5 projections, day and night passed.');
 // Headless camera regression, including four directions, pointer anchoring and fit.
 const frames=[],ctx={putImageData(){},drawImage(){},clearRect(){},fillRect(){},fillText(){},measureText(){return {width:48}}};
 const el=id=>({id,dataset:{},style:{},children:[],value:'',setAttribute(){},blur(){},setPointerCapture(){},replaceChildren(){},append(){},click(){this.onclick()},classList:{toggle(k,v){this[k]=v}},getContext(){return ctx}});
@@ -132,5 +153,11 @@ for(const [query,name,face] of [['WISCO','WISCO联合实验室','东北视角'],
 }
 dom.walk.value='W1228689191';dom.walk.onchange();flush();
 assert.equal(dom.title.textContent,'计算机与人工智能大楼');
+for(const [target,title] of [['west','西区食堂与宿舍'],['track','西操场'],['labs','清洁能源与电气楼']]){
+ dom.walk.value=target;dom.walk.onchange();flush();assert.equal(dom.title.textContent,title)
+}
+for(const [query,id] of [['西一食堂','H025'],['西一学生宿舍','H130'],['电气大楼','H085']]){
+ dom.query.value=query;dom.find.onsubmit({preventDefault(){}});flush();assert(dom.notes.textContent.startsWith(id))
+}
 for(const btn of dom.nav.children){btn.click();flush()}
 console.log('Passed geometry, tile continuity, camera, search, 5 projections.');

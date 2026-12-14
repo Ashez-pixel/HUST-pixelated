@@ -201,7 +201,11 @@ function rect(x,y,w,d,c,z=0,edge){
   }
 }
 
- for(const p of arena)if(visible(...p.slice(0,2),330))stadium(...p);
+ /* WEST-FIELD */
+ for(const p of arena){
+  if(p[0]===-710){if(visible(p[0],p[1],460))westField()}
+  else if(visible(...p.slice(0,2),330))stadium(...p)
+ }
  const tiles=colors('d17754 ce6646 bc5740 a44c3e');
 function roof(x,y,w,d,z,rise,green=false){
   const gallery=x>=-255&&x<=-140&&y< -240;
@@ -228,10 +232,11 @@ function roof(x,y,w,d,z,rise,green=false){
 
  /* GENERIC */
  /* DETAILS */
+ /* WEST */
  for(const unit of units){
   if(unit.id==='H004'||unit.id==='W104635023'||unit.id==='H012')continue;
   if(!visible(unit.x,unit.y,unit.r-unit.l+unit.b-unit.t+105,unit.height+unit.z+12))continue;
-  if(unit.parts)drawEast(unit);else generic(unit)
+  if(unit.west)drawWest(unit);else if(unit.parts)drawEast(unit);else generic(unit)
  }
  seed=2026;
  if(visible(-220,-270,455,40)){

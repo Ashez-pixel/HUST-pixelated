@@ -14,6 +14,9 @@ function boot(){
  $('night').onclick=e=>{timed=!!e?.shiftKey;lighting(timed?wuhanNight():!night)};
  window.setInterval?.(()=>{if(timed)lighting(wuhanNight())},60000);
  const places={
+  west:[-779,-439,868,473,'西区食堂与宿舍','校方图试绘 · 窗数待实拍'],
+  track:[-710,-253,938,526,'西操场','沿西区路网布置 · 球场尺寸估绘'],
+  labs:[-711,-31,843,464,'清洁能源与电气楼','校方图下缘不全 · 高度待核'],
   river:[1639,-337,430,253,'东区小河','水面比路面低约 '+model.river.drop+' 米 · 岸壁与桥栏估绘'],
   lib:[-220,-267,636,392,'图书馆','新老馆 · 体量据场地图，立面估绘'],
   south:[0,54,907,484,'南一楼','三拱门 · 广场 · 雕像'],
@@ -85,6 +88,7 @@ function boot(){
   H066:[2,'WISCO联合实验室','北面 · 裙房与上部退距暂估']
  };
  function select(u,fromSearch=false){
+  if(u.west&&fromSearch&&dir!==3)orient(3);
   if(walk[u.id]&&fromSearch&&dir!==walk[u.id][0])orient(walk[u.id][0]);
   if(u.id==='H004'||u.id==='W104635023')return go('lib');
   if(u.id==='H012')return go('south');
@@ -93,13 +97,16 @@ function boot(){
   const span=u.r-u.l+u.b-u.t;
   zoom=Math.max(fitScale,Math.min(walk[u.id]?4:3,(innerWidth-32)/(2*span+64),
     Math.max(90,innerHeight-(innerWidth<=940?225:144))/(span+u.height*2.5+52)));
+  if(u.west){
+   notice(u.name,u.id+' · '+u.west.feature+' · '+u.levels+' 层'+(u.west.partial?'暂估':'参考图估绘')+' · 窗数待拍');request();return
+  }
   if(walk[u.id]){notice(walk[u.id][1],u.id+' · '+walk[u.id][2]);request();return}
   notice(u.name||u.id,(u.name?u.id+' · ':'')+(u.way?'OSM 轮廓':'补绘轮廓')+' · '+(u.floors?'标注 '+u.floors+' 层':'层高估绘'));request()
  }
  function find(open){
   const s=$('query').value.trim().toUpperCase(),list=$('results');
   const term=s.replace(/\s/g,'').replace('韵苑5栋','韵苑五栋').replace('韵苑食堂','韵苑学生食堂');
-  const found=model.units.filter(u=>u.name.toUpperCase().replace(/\s/g,'').includes(term)||u.id.includes(term)).sort((a,b)=>Number(b.name===s||b.id===s)-Number(a.name===s||a.id===s));
+  const found=model.units.filter(u=>u.name.toUpperCase().replace(/\s/g,'').includes(term)||u.west?.alias?.includes(term)||u.id.includes(term)).sort((a,b)=>Number(b.name===s||b.id===s)-Number(a.name===s||a.id===s));
   if(!open&&s&&found.length){select(found[0],true);$('query').blur();return}
   list.replaceChildren();list.hidden=!s;
   for(const u of found.slice(0,24)){
@@ -280,14 +287,14 @@ function boot(){
  window.addEventListener('resize',resize);
  const stop=$('walk');
  stop.onchange=()=>{
-  if(stop.value==='river'){stop.value='';orient(3);go('river');return}
+  if(places[stop.value]){const place=stop.value;stop.value='';orient(3);go(place);return}
   const unit=model.units.find(u=>u.id===stop.value);stop.value='';
   if(unit)select(unit,true)
  };
  resize();
  const target=hash.replace(/-(night|day)$/,'');
- const start=model.units.find(u=>u.id===target&&walk[u.id]);
- if(target==='river')orient(3);
+ const start=model.units.find(u=>u.id===target&&(walk[u.id]||u.west));
+ if(['west','track','labs','river'].includes(target))orient(3);
  if(start)select(start,true);else go(places[target]?target:target==='all'?'all':'lib')
 }
 requestAnimationFrame(boot);
