@@ -21,8 +21,8 @@ function unproject(u,v,dir){
 }
 const rgb=s=>{let c=parseInt(s,16);return (0xff000000|(c&255)<<16|c&65280|c>>>16)>>>0};
 const colors=s=>s.split(' ').map(rgb);
-const [ink,slate,ivory,white,grass,pave,road,water]=colors('283943 465766 e9dfbe fff4d9 92b556 c7ba9f 858990 439fa4');
-const [rust,tile,ridge,deepTile,jade,grey,glass,metal,blue]=colors('ac422d d9663c ffab63 81362d 287762 757e7e 305066 67868e 8fb9bf');
+const [ink,slate,ivory,white,grass,pave,road,water]=colors('393631 575149 e6d4b1 fbf0cf 8e954e b8ab91 827970 4b746d');
+const [rust,tile,ridge,deepTile,jade,grey,glass,metal,blue]=colors('944636 ae5b43 e2a56f 693b31 426c56 776f60 364543 69756a 9cafa1');
 function pointIn(x,y,p){
  let v=false;
  for(let i=0,j=p.length-1;i<p.length;j=i++){
@@ -83,10 +83,10 @@ function worldData(){
  }
  const units=plan.units.map((u,index)=>{
   const p=u.rings[0],X=p.map(t=>t[0]),Y=p.map(t=>t[1]),l=Math.min(...X),r=Math.max(...X),t=Math.min(...Y),b=Math.max(...Y);
-  const x=(l+r)/2,y=(b+t)/2,style=(Math.imul(index+19,1789)>>>3)%7;
-  const levels=u.floors||(/体育馆|食堂|餐厅|礼堂/.test(u.name)?2:/舍|宿舍/.test(u.name)?6:[4,4,5,6,3,5,4][style]);
+  const x=(l+r)/2,y=(b+t)/2,{style,levels,kind}=u.design;
+  const step=({arena:5.4,pool:5.5,food:4.7,hall:5.6,dorm:3.25,home:3.25,utility:3,lab:4.6,museum:4.65})[kind]||3.65;
   polygon(u.rings,mask,1);
-  return {...u,x,y,l,r,t,b,levels,style,z:alt[ix(x,y)],height:levels*3.65+1}
+  return {...u,x,y,l,r,t,b,levels,style,step,z:alt[ix(x,y)],height:levels*step+1}
  });
  patch(-285,-370,127,151,mask,1);
  patch(-280,-214,45,9,mask,1);
@@ -142,6 +142,10 @@ function worldData(){
   const big=s===3||rnd()>.22;
   plant(u,v,!big?'garden':s===3&&rnd()<.4?'camphor':'broad',big?10+rnd()*7:5+rnd()*3,big?5.2+rnd()*3.2:3)
  }
- return {units,forest,lamps,arena,roads,walls,ix,M,land,alt}
+ // Preserve the cedar avenue without changing the random sequence elsewhere.
+ for(const t of forest)if(t.type!=='cedar'&&Math.abs(t.x)>38&&Math.abs(t.x)<55&&t.y>33&&t.y<171){
+  t.r=Math.min(t.r,Math.max(2.6,Math.abs(t.x)-44)); t.h=Math.min(t.h,13);
+ }
+ return {units,forest:applySurvey(forest,PLANTING,alt,ix),lamps,arena,roads,walls,ix,M,land,alt}
 }
 const U=2944,V=1962;

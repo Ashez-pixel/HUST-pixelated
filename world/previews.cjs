@@ -10,6 +10,14 @@ function frame(d,x,y,z,w,h,trees=true){
 }
 async function main(){
  const out='world/';
+ const forest=[17,19,13,6,22,16,14,15].map((h,i)=>({
+  x:520+(i-3.5)*23,y:-460+(i-3.5)*23,z:0,h,r:[8.8,8.1,6,3.5,7.4,4.8,6.4,7.1][i],form:i
+ }));
+ const patch={forest,units:[],lamps:[],arena:[],roads:[],walls:[],ix:()=>0,alt:[0],land:[1]};
+ const row=render(patch,0,true,120-394,-980-78,788,102);
+ await sharp(Buffer.from(row.pixels.buffer),{raw:{width:788,height:102,channels:4}})
+ .resize({width:1576,kernel:'nearest'}).png().toFile(out+'trees.png');
+ if(process.argv.includes("--trees"))return;
  const views=[];
  for(let i=0;i<4;i++){
   const input=await frame(i,-220,-274,10,640,396).png().toBuffer();

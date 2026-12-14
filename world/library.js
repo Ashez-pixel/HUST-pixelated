@@ -2,8 +2,8 @@
 // library's south portal anchors both OSM records. The street grid already
 // accounts for grid north, so no second rotation is applied to this plate.
 const lx=u=>-220+(u-474)/4.15,ly=v=>-222+(v-828)/4.15;
-const [ochre,shadeWall,cream,mortar,bronze,roofDeck,roofEdge,brick]=colors('d5b492 a7826d ffedc2 b39980 845943 c6c1af 96968b ae5842');
-const pane=colors('355165 486776 33566b 365162 507588');
+const [ochre,shadeWall,cream,mortar,bronze,roofDeck,roofEdge,brick]=colors('d5b492 a7826d ffedc2 b39980 845943 a29380 78685c d0b184');
+const pane=colors('323d37 41443a 42483c 353d34 535749');
 const onPlan=(u,v,w,d,c,z=0)=>rect(lx(u),ly(v),w/4.15,d/4.15,c,z);
 onPlan(191,319,478,520,concrete);
 onPlan(244,831,464,22,concrete);
@@ -12,8 +12,8 @@ onPlan(522,414,82,100,rgb('88ab57'));
 for(const u of [349,384,541,575])for(let j=0;j<3;j++)onPlan(u,421+j*30,17,14,rgb('53804a'));
 for(const u of [210,508]){
  onPlan(u,877,230,157,ivory);
- onPlan(u+4,881,222,149,rgb('90b658'));
- for(let j=0;j<4;j++)onPlan(u+5+j*54,882,25,146,rgb('99bd61'));
+ onPlan(u+4,881,222,149,rgb('8e9a47'));
+ for(let j=0;j<4;j++)onPlan(u+5+j*54,882,25,146,rgb('96a150'));
 }
 onPlan(447,840,54,218,concrete);
 function oval(x,y,r,s,c,h){
@@ -55,9 +55,9 @@ for(let i=0;i<10;i++)onPlan(740+i*5,458+i,5,12,i%2?mortar:cream);
 function hall(u,v,a,b,n,style=0){
  const x=lx(u),y=ly(v),w=(a-u)/4.15,d=(b-v)/4.15;
  const old=style===2,service=n===1,h=n*(old?4.05:4.18)+.75;
- const light=old?rgb('dec7a7'):service?ochre:style===1?brick:rgb('d79b72');
- const dark=old?rgb('a8907c'):service?mortar:style===1?rgb('804133'):rgb('9a604a');
- shadow(x,y,w,d,h);
+ const light=old?rgb('e6c998'):service?ochre:style===1?rgb('dabc89'):rgb('e4c795');
+ const dark=old?rgb('a18a68'):service?mortar:style===1?rgb('988064'):rgb('aa9674');
+
  box(x,y,w,d,0,h,roofDeck,light,dark);
  for(let side=0;!north&&side<2;side++){
   const len=side?d:w,span=old?3.6:4.3,num=Math.max(1,Math.round((len-.8)/span)),step=(len-.8)/num;
@@ -67,13 +67,17 @@ function hall(u,v,a,b,n,style=0){
   panel(0,len,.05,.96,side?bronze:mortar);
   for(let k=0;k<n;k++){
    const z=1.5+k*(old?4.05:4.18);
-   if(!old)panel(.1,len-.1,z-.17,z+2.72,side?bronze:rgb('93523f'));
+   if(!old)panel(.1,len-.1,z-.17,z+2.72,side?bronze:rgb('8b765a'));
    for(let i=0;i<num;i++){
     const l=.4+(i+(old?.22:.11))*step,r=.4+(i+(old?.78:.89))*step;
     panel(l,r,z,z+2.48,side?ink:pane[(i+2*k+u)%5]);
     line(at(l,z),at(r,z),side?metal:cream);
-    line(at((l+r)/2,z+.1),at((l+r)/2,z+2.44),side?metal:rgb('90acae'));
+    line(at((l+r)/2,z+.1),at((l+r)/2,z+2.44),side?metal:rgb('8d9981'));
     if(!old)line(at(l,z+1.66),at(r,z+1.66),metal);
+    if(k&&k<n-1&&(u+v+i+k)%4===1){
+     line(at(r-.64,z+.23),at(r+.04,z+.23),cream,2);
+     line(at(r-.64,z-.1),at(r+.04,z-.1),grey)
+    }
    }
    line(at(0,z-.35),at(len,z-.35),side?mortar:cream)
   }
@@ -83,7 +87,14 @@ function hall(u,v,a,b,n,style=0){
   }
   line(at(0,h-.76),at(len,h-.76),side?mortar:cream,2)
  }
- if(old){roof(x,y,w,d,h,Math.min(3.55,Math.min(w,d)*.29));return}
+ if(old){
+  // A recessed central stack and a low stone parapet make the title legible.
+  if(u!==427){roof(x,y,w,d,h,Math.min(2.6,Math.min(w,d)*.22));return}
+  box(x-.42,y-.42,w+.84,d+.84,h,.63,cream,ochre,mortar,grey);
+  rect(x+.8,y+.8,w-1.6,d-1.6,roofDeck,h+.8,mortar);
+  for(let j=0;j<5;j++)box(x+2+j*3.9,y+4,3.2,4,h+.83,.3,metal,slate,glass,grey);
+  return
+ }
  box(x-.27,y-.27,w+.54,d+.54,h,.43,cream,cream,mortar,grey);
  rect(x+.6,y+.6,w-1.2,d-1.2,roofDeck,h+.5,roofEdge);
  for(let i=4;i<w-1;i+=4)line([x+i,y+.8,h+.56],[x+i,y+d-.8,h+.56],rgb('b1ad9f'));
@@ -110,12 +121,33 @@ box(lx(605),ly(632),1.15,16,1.4,8.1,mortar,glass,glass);
 box(lx(600),ly(628),4.8,18,9.55,.62,cream,ochre,mortar);
 for(let j=0;j<6;j++)box(lx(615),ly(632)+j*3,.6,.7,1.3,8.2,ivory,cream,mortar,grey);
 // South portico and narrow side steps. Facade colours and bays are estimates.
-box(-228.5,ly(828),17,1.2,1.7,9.7,bronze,glass,slate);
-for(let i=0;i<6;i++){
- const x=-228.2+3.28*i;
- box(x-.36,-220.35,.82,.9,1.45,10.4,cream,cream,ochre,bronze);
- box(x-.59,-220.65,1.3,1.5,11.28,.64,cream,white,mortar,grey)
+box(-230,-222.4,20,1.6,1.65,10.5,bronze,glass,slate);
+for(let j=0;j<10;j++){
+ const x=-229.4+j*2;
+ line([x,-220.6,1.7],[x,-220.6,12.1],metal);
+ if(j%3===0)line([x,-220.5,1.7],[x,-220.5,6.1],ochre,2);
 }
-box(-230,-222.3,20,3.6,11.92,.84,cream,cream,mortar,grey);
-box(-224.1,-222.6,8.2,.85,13.34,2.9,cream,bronze,shadeWall,bronze);
-for(let k=0;k<3;k++)for(let i=0;i<3;i++)line([-223.3+k*2.35,-221.6,14+i*.57],[-222.2+k*2.35,-221.6,14+i*.57],ridge);
+for(const z of [5.2,8.5,11.8])line([-230,-220.46,z],[-210,-220.46,z],metal);
+for(let i=0;i<6;i++){
+ const x=-229+3.6*i;
+ box(x-.44,-220.35,.9,1.1,1.45,9.85,cream,cream,shadeWall,bronze);
+ box(x-.59,-220.65,1.3,1.5,10.95,.64,cream,white,mortar,grey);
+ box(x-.64,-220.65,1.38,1.55,1.62,.63,ochre,cream,mortar,grey)
+}
+box(-232,-222.3,24,5,11.68,.91,cream,cream,mortar,grey);
+box(-230.65,-222.42,21.3,1.55,12.62,5.4,cream,ochre,mortar,bronze);
+if(south){
+ const title=[[511,257,337,297,309,329,273,257,511],[68,100,511,68,252,64,511,64,80],[292,254,165,116,311,84,119,85,87]];
+ for(let k=0;k<3;k++)for(let i=0;i<9;i++)for(let j=0;j<9;j++)if(title[k][i]&(256>>j)){
+  const [u,v]=proj(-228+k*5.95+j*.5,-220.66,17.2-i*.43);
+  put(u,v,17.25-i*.43,rgb('743824'))
+ }
+}
+for(const d of [-1,1]){
+ for(let k=0;k<4;k++){
+  const x=-220+d*(15+k*2.7);
+  line([x,-213,0],[x,-213,1.25],ink);
+  line([x,-212,1.25],[x+1,-213,1.25],grey);
+  line([x,-214,0],[x,-212,1.05],slate,2)
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "H004":{"kind":"library","levels":5,"front":"E","source":"https://hust.edu.cn/zjhkd/xyfg/jzdb/5.htm","notes":"新馆与老馆之间的低区连接、内院、东侧台阶按场地图，米色面砖和水平玻璃带估绘"},
+ "W104635023":{"kind":"library","levels":4,"front":"S","source":"https://news.hust.edu.cn/info/1004/22099.htm","notes":"老馆南门与喷泉轴线依场地图及校方图集，门头和窗列待核"},
+ "H012":{"kind":"south","levels":7,"front":"S","source":"https://hust.edu.cn/zjhkd/xyfg/jzdb/4.htm","notes":"三拱门朝广场，台阶与两翼分开画，楼层退台待核"},
+ "H017":{"kind":"museum","levels":2,"front":"S","style":2,"source":"https://www.libaofengstudio.com/?page_id=25745&post_type=products","notes":"改造厂房，红色钢构门架与砖墙"},
+ "H007":{"kind":"east9","levels":5,"front":"S","style":3,"source":"https://hust.edu.cn/zjhkd/xyfg/jzdb/4.htm","notes":"四组教学翼与连接段，浅墙长窗，连廊位置按轮廓估绘"},
+ "H011":{"kind":"pool","levels":3,"front":"S","style":3,"source":"https://jjc.hust.edu.cn/info/1097/2212.htm","notes":"波浪形屋面、分叉支撑、通透侧墙，层高估绘"},
+ "H030":{"kind":"arena","levels":3,"front":"S","style":6,"source":"https://hb.china.com.cn/wh2019mwg/","notes":"弧形银顶、天窗带、入口雨棚，入口方向暂定"},
+ "W103495743":{"kind":"pavilion","levels":1,"front":"S","source":"https://dp.pconline.com.cn/photo/list_3276846.html","notes":"水边红柱、攒尖屋面与围栏，开间数估绘"},
+ "H014":{"kind":"faculty","style":0,"front":"S","source":"https://gaokao.eol.cn/yxdt/202212/t20221215_2261362.shtml","notes":"浅色院楼，大门台阶与横向门牌，方位待核"},
+ "H059":{"kind":"faculty","style":2,"front":"W","source":"https://www.sohu.com/a/250054071_154724","notes":"暖砖、居中院牌及成排窗格，方位待核"},
+ "H230":{"kind":"tower","style":6,"front":"S","source":"https://touch.travel.qunar.com/comment/10162486880","notes":"十二层，立面参考大窗格，待近照确认"},
+ "W1228689191":{"kind":"tech","style":3,"front":"S","source":"https://www.sohu.com/picture/364941311","notes":"项目效果图参考，浅墙和竖向构件，竣工状态待核"},
+ "W98868572":{"kind":"tower","style":0,"front":"S","notes":"米色塔楼，窗色和朝向估绘"},
+ "H067":{"kind":"tech","style":6,"notes":"学院网页参考，大玻璃立面待核"},
+ "H022":{"kind":"food","style":1,"source":"https://hust.edu.cn/zjhkd/xyfg/jzdb/3.htm","notes":"百景园沿转角布置餐厅长窗，入口估绘"},
+ "H064":{"kind":"tech","style":6,"notes":"暂用科研楼模板，等待西区照片"},
+ "H033":{"kind":"lab","style":5,"source":"https://hust.edu.cn/zjhkd/xyfg/jzdb/3.htm","notes":"同名建筑有多个轮廓，暂按建筑群关联"},
+ "H023":{"kind":"lab","style":5,"source":"https://hust.edu.cn/zjhkd/xyfg/jzdb/3.htm","notes":"同名建筑有多个轮廓，暂按建筑群关联"},
+ "H089":{"kind":"faculty","style":0,"levels":4,"notes":"南二楼南侧朝绿地，开间待核"},
+ "H165":{"kind":"faculty","style":1,"levels":5,"notes":"南三楼位置据底图，入口待核"},
+ "H093":{"kind":"faculty","style":1,"levels":5,"notes":"南六楼朝向和窗列待核"}
+}

@@ -15,7 +15,7 @@ function render(world,dir,vegetation,left,top,W,H){
  let seed=672;
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),pick=a=>a[Math.floor(rnd()*a.length)];
  const south=dir===0||dir===3,west=dir===0||dir===1;
- const buildings=[],mark=()=>{};
+
  function put(x,y,z,c){
   x=Math.floor(x+.5000001);y=Math.floor(y+.5000001);
   if(x<0||y<0||x>=W||y>=H)return;
@@ -58,11 +58,7 @@ function rect(x,y,w,d,c,z=0,edge){
   rect(x,y,w,d,cap,t,edge)
  }
  function pad(x,y,w,d,c=pave){rect(x,y,w,d,c,0,rgb('a79983'))}
- function shadow(x,y,w,d,h){
-  if(north)return;
-  const u=h*.63,v=-h*.30;
-  face([[x,y],[x+u,y+v],[x+w+u,y+v],[x+w+u,y+d+v],[x+w,y+d],[x,y+d]],rgb('608257'))
- }
+
  function disk(x,y,a,b,c,z=0){
   const [u,v]=proj(x,y,z);a*=D;b*=D;
   for(let j=-b;j<=b;j++){
@@ -71,9 +67,9 @@ function rect(x,y,w,d,c,z=0,edge){
   }
 }
 
- const concrete=rgb('d3c8aa'),darkGrass=rgb('69954d');
- const colorsByLand=colors('000000 90b55a 81a852 648f48 39969a c6b99d d6c9ac 999994 7e8587');
- const meadow=colors('85ac54 97b85c 8eb457 9dbd62 90b456 81a650'),pool=colors('408f94 469fa7 479c9d 67b5b0 8fcdc5');
+ const concrete=rgb('bfad91'),darkGrass=rgb('70793b');
+ const colorsByLand=colors('000000 90964d 7d8841 556632 4e756d bfae95 cab899 8f8676 796f65');
+ const meadow=colors('939b50 98a052 939b51 a0a553 8d944b 808b44'),pool=colors('416960 426963 466c67 668c76 85a993');
  const full=roadPaint(false),fine=roadPaint(true);
  const sky=0,xa=[.25,-.25,-.25,.25,.5][dir],ya=[.25,.25,-.25,-.25,0][dir];
  const xb=[-.5,-.5,.5,.5,0][dir],yb=[.5,-.5,-.5,.5,.5][dir];
@@ -133,18 +129,18 @@ function rect(x,y,w,d,c,z=0,edge){
   line([a,b,z],[a,b,z+2],grey)
  }
  function stadium(x,y,a,b){
-  mark(x-a-7,y-b-7,2*a+14,2*b+14);
+
   for(let j=0;j<15;j++){
     let R=a+4-j,pts=[];
     for(let k=0;k<80;k++){
       const t=(k+.5)*Math.PI/40;
       pts.push([x+R*Math.cos(t),y+R*Math.sin(t)+(k<40?b-a:a-b)]);
     }
-    face(pts,j<3?concrete:j<14?rgb('be6250'):darkGrass,j>3&&j%2?rgb('f7c3a0'):undefined);
+    face(pts,j<3?concrete:j<14?rgb('ae5d49'):darkGrass,j>3&&j%2?rgb('f7c3a0'):undefined);
   }
-  for(let i=-6;i<6;i++)rect(x-31,y+8*i,62,8,i%2?rgb('74aa56'):rgb('7eb55f'));
+  for(let i=-6;i<6;i++)rect(x-31,y+8*i,62,8,i%2?rgb('7c8b45'):rgb('90994c'));
   rect(x-31,y-48,62,96,darkGrass,0,ivory);
-  for(let k=-5;k<=5;k+=2)rect(x-30,y+k*8,60,8,rgb('77a953'));
+  for(let k=-5;k<=5;k+=2)rect(x-30,y+k*8,60,8,rgb('889046'));
   line([x-31,y],[x+31,y],ivory);
   for(let i=0;i<32;i++){
     const at=t=>[x+9*Math.cos(t*.19635),y+9*Math.sin(t*.19635)];
@@ -221,8 +217,8 @@ ellipse(0,178,22,9,ivory,.2);ellipse(0,178,21,8,darkGrass,.21);
  /* CANOPY */
  if(vegetation){
   for(const t of forest){
-   if(!visible(t.x,t.y,36,t.z+t.h))continue;
-   if(!north)shade(t.x+t.h*.38,t.y-t.h*.17,t.r*.97);
+   if(!visible(t.x,t.y,Math.ceil(t.r*4+6),t.z+t.h*1.2))continue;
+   
    drawTree(t)
   }
  }
@@ -239,5 +235,6 @@ ellipse(0,178,22,9,ivory,.2);ellipse(0,178,21,8,darkGrass,.21);
   box(x-.5,y-.4,1,.8,5,2.5,grey,ink,slate);
   disk(x,y,1,1,rust,7.6)
  }
+ if(!north)illuminate(world,vegetation,pixels,depth,W,left,top,xa,xb,ya,yb);
  return {W,H,pixels}
 }

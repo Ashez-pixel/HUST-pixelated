@@ -1,7 +1,7 @@
 function limestone(x,y,w,d,f,bays,endBays,entrance=false){
  const h=1+f*3.58,s=y+d;
  const [cream,shadedStone,cap,sill,roofing]=colors('e4d6ba a9a294 fff1cf b6af9f c1c0b4');
- buildings.push([x,y,w,d,h]);mark(x-2,y-2,w+4,d+4);shadow(x,y,w,d,h);
+
  box(x,y,w,d,0,h,roofing,cream,shadedStone);
  for(let j=0;j<2;j++){
    const len=j?d:w,count=j?endBays:(bays||8);

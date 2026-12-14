@@ -13,6 +13,7 @@ function boot(){
  places.east=[east.x,east.y,970,610,'东九教学楼','建筑轮廓 · 算法立面'];
  function request(){if(!raf)raf=requestAnimationFrame(draw)}
  function notice(title='',msg=''){
+  chosen=null;
   $('title').textContent=title;$('notes').textContent=msg;$('readout').hidden=!title;
  }
  function activate(id){
@@ -56,7 +57,14 @@ function boot(){
  $('prev').onclick=()=>orient((lastDir+3)%4);
  $('next').onclick=()=>orient((lastDir+1)%4);
  $('plan').onclick=()=>orient(dir===4?lastDir:4);
- $('trees').onclick=()=>{trees=!trees;cache.clear();thumbs.clear();request()};
+ let inspecting=false,chosen=null;
+ $('inspect').onclick=()=>{
+  inspecting=!inspecting;chosen=null;
+  if(inspecting&&!trees)$('trees').click();
+  if(inspecting)notice('认树','放大后点树冠，查看编号和估绘尺寸');else notice();
+  request()
+ };
+ $('trees').onclick=()=>{trees=!trees;if(!trees&&inspecting)$('inspect').click();cache.clear();thumbs.clear();request()};
  $('labels').onclick=()=>{labels=!labels;request()};
  $('plus').onclick=()=>zoomAt(1.4);$('minus').onclick=()=>zoomAt(1/1.4);
  function select(u){
@@ -82,6 +90,19 @@ function boot(){
  $('find').onsubmit=e=>{e.preventDefault();find(false)};
  function pick(x,y){
   const a=cx+(x-innerWidth/2)/zoom,b=cy+(y-innerHeight/2)/zoom;
+  if(inspecting){
+   let closest=Infinity,tree=null;
+   for(const t of model.forest){
+    const [u,v]=project(t.x,t.y,t.z+t.h*.65,dir),d=Math.hypot(a-u,b-v);
+    if(d<closest&&d<Math.max(6/zoom,t.r*3)){closest=d;tree=t}
+   }
+   if(!tree)notice('认树','请点树冠中心');
+   else{
+    notice(tree.id,tree.label+' · 估绘高 '+tree.h.toFixed(1)+' m · 冠幅 '+(tree.r*2).toFixed(1)+' m');
+    chosen=tree
+   }
+   request();return
+  }
   const over=(z)=>unproject(a,b+(dir===4?0:z*2.5),dir);
   const at=over(12);
   if(at[0]>-288&&at[0]<-164&&at[1]>-350&&at[1]<-214)return go('lib');
@@ -165,8 +186,13 @@ function boot(){
   $('scale').textContent=Math.round(zoom*100)+'%';
   $('face').textContent=['西南视角','西北视角','东北视角','东南视角','北向俯视'][dir];
   $('needle').style.transform='rotate('+[-63.43,-116.57,116.57,63.43,0][dir]+'deg)';
-  for(const [id,value] of [['trees',trees],['labels',labels],['plan',dir===4]]){
+  for(const [id,value] of [['trees',trees],['inspect',inspecting],['labels',labels],['plan',dir===4]]){
    $(id).classList.toggle('active',value);$(id).setAttribute('aria-pressed',value)
+  }
+  if(chosen){
+   const [u,v]=project(chosen.x,chosen.y,chosen.z+chosen.h*.65,dir);
+   ctx.fillStyle='#193b2d';ctx.fillRect(px(u)-5,py(v)-5,11,11);
+   ctx.fillStyle='#ffdb6b';ctx.fillRect(px(u)-3,py(v)-3,7,7)
   }
   if(labels){
    ctx.font='bold 13px sans-serif';ctx.textAlign='center';

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('dist/index.html','utf8');
 const [code,ui]=html.split('<script>')[1].split('</script>')[0].split('// BEGIN CAMERA');
-const {plan,worldData,project,unproject,render,LIBRARY_BLOCKS}=Function(code+';return {plan,worldData,project,unproject,render,LIBRARY_BLOCKS}')();
+const {plan,worldData,project,unproject,render,applySurvey,variant,LIBRARY_BLOCKS}=Function(code+';return {plan,worldData,project,unproject,render,applySurvey,variant,LIBRARY_BLOCKS}')();
 const m=worldData(),raw=JSON.parse(fs.readFileSync('atlas/survey.json'));
 assert.equal(plan.routes.length,raw.roads.length);
 assert.equal(m.units.length,753);
@@ -27,7 +27,13 @@ for(const [i,[w,line]] of plan.routes.entries()){
  for(let k=1;k<line.length;k++)assert(line[k][0]===line[k-1][0]||line[k][1]===line[k-1][1])
 }
 assert.equal(nodes.size,moved.size);
-assert(m.forest.filter(t=>t.type==='plane').every(t=>t.h>=13&&t.h<=19));
+assert.equal(new Set(m.forest.map(t=>t.id)).size,m.forest.length);
+assert(m.units.every(u=>'ESWN'.split('').every(f=>u.design.faces[f][0]>0)));
+assert.equal(new Set(m.forest.map(t=>variant(t).index)).size,8);
+const testTrees=applySurvey([{x:7,y:8,h:16,r:7,type:'plane'},{x:-5,y:1,h:14,r:6,type:'broad'}],{T70_80:{form:4,h:21}},[0],()=>0);
+assert.equal(testTrees[0].label,'雪松');assert.equal(testTrees[0].h,21);
+assert.equal(testTrees[1].h,14);
+console.log('Trees',m.forest.length,Array.from({length:8},(_,i)=>m.forest.filter(t=>variant(t).index===i).length));
 const views=new Set();
 for(let d=0;d<5;d++){
  const [x,y]=project(-220,-267,0,d);
@@ -52,6 +58,12 @@ Function('worldData','plan','project','unproject','pointIn','fromGrid','render',
  ()=>m,plan,project,unproject,()=>false,p=>p,()=>({pixels:new Uint32Array(1)}),doc,window,1440,900,fn=>frames.push(fn),class{},{hash:''});
 function flush(){let i=0;while(frames.length){assert(++i<200);frames.shift()()}}
 flush();assert.equal(dom.title.textContent,'图书馆');
+dom.inspect.click();flush();
+assert.equal(dom.title.textContent,'认树');
+dom.map.onpointerdown({pointerId:1,clientX:720,clientY:450});
+dom.map.onpointerup({pointerId:1,clientX:720,clientY:450});flush();
+dom.trees.click();flush();assert.equal(dom.inspect.classList.active,false);
+dom.trees.click();flush();
 dom.next.click();flush();assert.equal(dom.face.textContent,'西北视角');
 dom.plan.click();flush();assert.equal(dom.face.textContent,'北向俯视');
 dom.all.click();flush();const scale=parseInt(dom.scale.textContent);
