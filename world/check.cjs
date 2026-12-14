@@ -24,7 +24,12 @@ for(const [i,[w,line]] of plan.routes.entries()){
    nodes.set(key,dst);moved.add(dst)
   }
  }
- for(let k=1;k<line.length;k++)assert(line[k][0]===line[k-1][0]||line[k][1]===line[k-1][1])
+ assert.equal(line.length,(p.length-1)/2);
+ for(let k=0;k<line.length;k++){
+  const x=(p[1+2*k]-1031)/.795,y=(p[2+2*k]-1481)/.795;
+  const a=x*Math.cos(.101)+y*Math.sin(.101),b=y*Math.cos(.101)-x*Math.sin(.101);
+  assert(Math.hypot(a-line[k][0],b-line[k][1])<.00072);
+ }
 }
 assert.equal(nodes.size,moved.size);
 assert.equal(new Set(m.forest.map(t=>t.id)).size,m.forest.length);
@@ -48,6 +53,23 @@ for(let d=0;d<5;d++){
  views.add(require('node:crypto').createHash('sha256').update(a.pixels).digest('hex'))
 }
 assert.equal(views.size,5);
+const building=id=>m.units.find(u=>u.id===id);
+assert.equal(building('H031').levels,6);
+assert.equal(building('H066').name,'WISCO联合实验室');
+assert.equal(building('H066').design.front,'N');
+const lab=building('H066').parts;
+assert(lab.find(p=>p.role==='lower').ring[0][0]<lab.find(p=>p.role==='fins').ring[0][0]);
+assert(building('W1228689191').parts.some(v=>v.role==='bridge'&&v.base>0));
+for(const id of ['H029','H031','H066','W1228689191']){
+ const g=building(id);
+ for(let d=0;d<=4;d++){
+  const [u,v]=project(g.x,g.y,9,d).map(Math.round);
+  const a=render(m,d,true,u-250,v-140,500,280),b=render(m,d,true,u-117,v-83,234,166);
+  let diff=0;
+  for(let j=0;j<166;j++)for(let i=0;i<234;i++)diff+=Number(a.pixels[(j+57)*500+i+133]!==b.pixels[j*234+i]);
+  assert.equal(diff,0,id+' '+d+' tile mismatch '+diff)
+ }
+}
 // Headless camera regression, including four directions, pointer anchoring and fit.
 const frames=[],ctx={putImageData(){},drawImage(){},clearRect(){},fillRect(){},fillText(){},measureText(){return {width:48}}};
 const el=id=>({id,dataset:{},style:{},children:[],value:'',setAttribute(){},blur(){},setPointerCapture(){},replaceChildren(){},append(){},click(){this.onclick()},classList:{toggle(k,v){this[k]=v}},getContext(){return ctx}});
@@ -70,5 +92,11 @@ dom.all.click();flush();const scale=parseInt(dom.scale.textContent);
 dom.map.onwheel({deltaY:-160,clientX:360,clientY:300,preventDefault(){}});flush();assert(parseInt(dom.scale.textContent)>scale);
 dom.query.value='H012';dom.find.onsubmit({preventDefault(){}});flush();
 assert.equal(dom.title.textContent,'南一楼');
+for(const [query,name,face] of [['WISCO','WISCO联合实验室','东北视角'],['韵苑5栋','韵苑五栋','东南视角'],['韵苑食堂','韵苑学生食堂','东南视角']]){
+ dom.query.value=query;dom.find.onsubmit({preventDefault(){}});flush();
+ assert.equal(dom.title.textContent,name);assert.equal(dom.face.textContent,face)
+}
+dom.walk.value='W1228689191';dom.walk.onchange();flush();
+assert.equal(dom.title.textContent,'计算机与人工智能大楼');
 for(const btn of dom.nav.children){btn.click();flush()}
 console.log('Passed geometry, tile continuity, camera, search, 5 projections.');

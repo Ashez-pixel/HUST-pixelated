@@ -10,6 +10,16 @@ function frame(d,x,y,z,w,h,trees=true){
 }
 async function main(){
  const out='world/';
+ const shot=async(name,d,x,y,z,w,h,scale)=>frame(d,x,y,z,w,h)
+  .resize({width:w*scale,kernel:'nearest'}).png().toFile(out+name+'.png');
+ await shot('yunyuan',3,1745,-682,11,554,304,3);
+ await shot('dorm5',0,1789,-684,11,332,207,4);
+ await shot('canteen',3,1699,-702,6,345,219,4);
+ await shot('wisco',2,1699,-80,11,268,186,5);
+ await shot('computer',3,1567,-226,20,805,445,2);
+ await shot('theatre',2,1600,-244,16,486,266,3);
+ await shot('roads',4,1615,-343,0,1044,836,1);
+ if(process.argv.includes('--east'))return;
  const forest=[17,19,13,6,22,16,14,15].map((h,i)=>({
   x:520+(i-3.5)*23,y:-460+(i-3.5)*23,z:0,h,r:[8.8,8.1,6,3.5,7.4,4.8,6.4,7.1][i],form:i
  }));

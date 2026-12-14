@@ -82,7 +82,7 @@ for i,(t,p) in ways.items():
     highways.append(dict(way=i,name=name,kind=kind or 'tram',p=p,lanes=int(t['lanes']) if t.get('lanes','').isdigit() else None,layer=int(t.get('layer','1' if t.get('bridge') else '0'))))
   elif any(map(at,p)) and kind!='motorway_link':
    width={'secondary':9,'tertiary':7,'residential':5,'unclassified':6,'service':4,'cycleway':3,'pedestrian':4}.get(kind,2)
-   roads.append([width,*[round(x) for pt in p for x in pt]])
+   roads.append([width,*[x for pt in p for x in pt]])
 for n in root.findall('node'):
  t=tags(n);p=nodes[n.get('id')];x,y=p
  if t.get('barrier') in ['lift_gate','gate','entrance']:gates.append(p)

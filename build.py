@@ -38,12 +38,12 @@ data = compile_world(plan)
 from world.profile import assign
 assign(data['units'],json.loads(read("world/facades.json")))
 renderer = read('world/renderer.js')
-for name in ('generic','library','south','canopy'):
+for name in ('generic','library','south','canopy','details'):
     marker = '/* '+name.upper()+' */'
     assert renderer.count(marker)==1
     renderer=renderer.replace(marker,read('world/'+('blocks' if name=='generic' else name)+'.js'))
 code='\n'.join(["'use strict';", 'const plan='+js(data)+';',
-    'const LIBRARY_BLOCKS='+read('world/library.json')+';', read('world/terrain.js'),
+    'const LIBRARY_BLOCKS='+read('world/library.json')+';', read('world/terrain.js'),read('world/east.js'),
     'const PLANTING='+read('world/planting.json')+';',read('world/trees.js'),read('world/light.js'),
     read('atlas/boulevard.js'),renderer,read('world/camera.js')])
 page=read('world/view.html').replace('/* SCRIPT */',code)

@@ -15,7 +15,7 @@ function variant(t){
  const h=(Math.imul(Math.round(t.x*4),17327)^Math.imul(Math.round(t.y*4),7907))>>>0;
  return {index:t.form??({plane:h%2,camphor:7,broad:t.z>0?6:2,garden:3,cedar:4,conifer:5}[t.type]??2),turn:(h>>>5)%5}
 }
-const treeMemo=new Map();
+const CROWNS=new Map(), treeMemo=new Map();
 function specimen(index,turn){
  const key=index*8+turn;
  if(treeMemo.has(key))return treeMemo.get(key);
@@ -62,7 +62,9 @@ function specimen(index,turn){
    bunch(...q,spread*1.14,.14,rand()*.65+.12)
   }
  }
- const model={leaves,branches};treeMemo.set(key,model);return model
+ // Tiny outer sprays remain visible but share the shadow of a larger spray.
+ const shadowLeaves=leaves.filter((p,i)=>conifer?i%2===0||p[3]>.17:i%12===0||i%12===11||p[3]>.133);
+ const model={leaves,branches,shadowLeaves};treeMemo.set(key,model);return model
 }
 // Keep persistent corrections separate from procedural planting. One survey
 // record can change a single tree without advancing the neighbourhood RNG.

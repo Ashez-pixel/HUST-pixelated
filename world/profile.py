@@ -45,3 +45,5 @@ def assign(units,overrides):
             fp.update(override.get('faces',{}).get(f,{}))
             faces[f]=[fp['pitch'],int(fp['balcony']),fp['tone']]
         u['design']=dict(kind=kind,levels=levels,style=style,front=target or front,edge=edge,faces=faces,seed=key%997)
+
+        if 'section' in override:u['design']['section']=override['section']

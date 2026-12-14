@@ -115,9 +115,9 @@ function rect(x,y,w,d,c,z=0,edge){
    for(let a=-2;a<2;a++)for(let b=-1;b<=4;b++)put(u+a,v+b,z,c)
   }
  }
- for(const {x,y,a,b,w,len,r} of roads){
-  if(w<5||len<24||!visible((x+a)/2,(y+b)/2,len+8))continue;
-  const dx=+(x!==a),dy=1-dx;
+ for(const {x,y,a,b,w,len,r,dx,dy} of roads){
+  if(w<5||len<24||!visible((x+a)/2,(y+b)/2,len*1.42+8))continue;
+
   for(let i=8;i<len-6;i+=10){
    const u=x+dx*i,v=y+dy*i;
    if(land[ix(u,v)]===8)line([u,v,alt[ix(u,v)]],[u+dx*4,v+dy*4,alt[ix(u+dx*4,v+dy*4)]],ivory);
@@ -179,10 +179,11 @@ function roof(x,y,w,d,z,rise,green=false){
 }
 
  /* GENERIC */
+ /* DETAILS */
  for(const unit of units){
   if(unit.id==='H004'||unit.id==='W104635023'||unit.id==='H012')continue;
-  if(!visible(unit.x,unit.y,unit.r-unit.l+unit.b-unit.t+25,unit.height+unit.z+12))continue;
-  generic(unit)
+  if(!visible(unit.x,unit.y,unit.r-unit.l+unit.b-unit.t+105,unit.height+unit.z+12))continue;
+  if(unit.parts)drawEast(unit);else generic(unit)
  }
  seed=2026;
  if(visible(-220,-270,455,40)){

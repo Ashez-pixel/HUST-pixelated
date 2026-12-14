@@ -14,6 +14,10 @@ button:hover{background:#edeacf}button.active{background:var(--deep);color:#fff9
 #brand{top:18px;left:18px;padding:8px 14px 8px 10px;gap:11px}#brand b{letter-spacing:2px;font-size:18px}
 small{display:block;font: bold 10px/1.25 ui-monospace,monospace;letter-spacing:1.15px;color:#607566}
 #nav{top:18px;left:50%;transform:translateX(-50%)}#nav button{font-size:14px}
+#walk{position:fixed;right:18px;top:84px;background:var(--paper);border:2px solid var(--deep);border-radius:9px;color:var(--deep);padding:8px;width:119px;font:600 14px sans-serif;box-shadow:0 3px 0 #173c3980}
+@media(max-width:940px){#walk{top:145px;right:10px;width:105px;padding:5px}}
+@media(max-width:600px){#walk{top:139px}}
+@media(max-height:490px){#walk{top:75px;left:10px;right:auto;width:91px;padding:4px}}
 #controls{right:18px;bottom:42px;flex-direction:column}
 #controls button{width:48px;padding:0;font-size:14px}#controls .lg{font-size:23px}
 #scale{font: bold 12px ui-monospace,monospace;padding:6px 0}
@@ -38,10 +42,11 @@ a{color:inherit}#loading{top:50%;left:50%;transform:translate(-50%,-50%);padding
 <svg width="40" height="36" viewBox="0 0 20 18" shape-rendering="crispEdges" aria-hidden="true">
 <path fill="#224b41" d="M0 6h4V4h3V1h6v3h3v2h4v11H0z"/><path fill="#ecc386" d="M1 7h5v9H1zm13 0h5v9h-5zM7 4h6v12H7z"/><path fill="#c95e3e" d="M6 2h8v2H6zM0 6h6v1H0zm14 0h6v1h-6z"/><path fill="#fff5cd" d="M7 7h6v9H7z"/><path fill="#264b44" d="M2 8h1v2H2zm2 0h1v2H4zm11 0h1v2h-1zm2 0h1v2h-1zM2 12h1v2H2zm2 0h1v2H4zm11 0h1v2h-1zm2 0h1v2h-1zM8 10h1V9h2v1h1v6H8z"/>
 </svg>
-<div><b>像素华科</b><small>HUST · 0.7</small></div></header>
+<div><b>像素华科</b><small>HUST · 0.8</small></div></header>
 <nav class="panel" id="nav"><button id="all">全校</button><button id="lib">图书馆</button><button id="south">南一楼</button><button id="gate">关山口</button><button id="hill">喻家山</button><button id="east">东九</button></nav>
 <div class="panel" id="direction"><button id="prev" aria-label="向左旋转">↶</button><div id="dir"><svg viewBox="0 0 20 20" id="needle" aria-hidden="true"><path d="M10 0L16 16 10 12Z" fill="#d65b3d"/><path d="M10 0 4 16 10 12Z" fill="#214339"/></svg><span id="face"></span></div><button id="next" aria-label="向右旋转">↷</button></div>
-<form id="find" class="panel"><input type="search" placeholder="建筑名或编号 · H012" id="query" aria-label="查找建筑" autocomplete="off"><button id="search">定位</button></form>
+<form id="find" class="panel"><input type="search" placeholder="楼名或编号 · H066" id="query" aria-label="查找建筑" autocomplete="off"><button id="search">定位</button></form>
+<select id="walk" aria-label="东区实拍定位"><option value="">东区实拍</option><option value="H031">韵苑 5 栋</option><option value="H029">韵苑学生食堂</option><option value="W1228689191">计算机与人工智能大楼</option><option value="H066">WISCO 联合实验室</option></select>
 <div class="panel" id="results" hidden></div>
 <div class="panel" id="controls"><button class="lg" id="plus" aria-label="放大">+</button><span id="scale"></span><button class="lg" id="minus" aria-label="缩小">−</button><button id="plan">俯视</button><button id="trees" class="active">树木</button><button id="inspect" title="点树冠查看编号与估绘尺寸">认树</button><button id="labels">地名</button></div>
 <div class="panel" id="readout" hidden><b id="title"></b><span id="notes"></span></div>

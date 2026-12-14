@@ -10,7 +10,7 @@
  "H014":{"kind":"faculty","style":0,"front":"S","source":"https://gaokao.eol.cn/yxdt/202212/t20221215_2261362.shtml","notes":"浅色院楼，大门台阶与横向门牌，方位待核"},
  "H059":{"kind":"faculty","style":2,"front":"W","source":"https://www.sohu.com/a/250054071_154724","notes":"暖砖、居中院牌及成排窗格，方位待核"},
  "H230":{"kind":"tower","style":6,"front":"S","source":"https://touch.travel.qunar.com/comment/10162486880","notes":"十二层，立面参考大窗格，待近照确认"},
- "W1228689191":{"kind":"tech","style":3,"front":"S","source":"https://www.sohu.com/picture/364941311","notes":"项目效果图参考，浅墙和竖向构件，竣工状态待核"},
+ "W1228689191":{"kind":"tech","style":3,"front":"S","notes":"实拍及视频。两翼、V 形支撑、双层连桥、红褐色体块与带窗。两翼高差、部分朝向及平台位置按底图推断。"},
  "W98868572":{"kind":"tower","style":0,"front":"S","notes":"米色塔楼，窗色和朝向估绘"},
  "H067":{"kind":"tech","style":6,"notes":"学院网页参考，大玻璃立面待核"},
  "H022":{"kind":"food","style":1,"source":"https://hust.edu.cn/zjhkd/xyfg/jzdb/3.htm","notes":"百景园沿转角布置餐厅长窗，入口估绘"},
@@ -19,5 +19,8 @@
  "H023":{"kind":"lab","style":5,"source":"https://hust.edu.cn/zjhkd/xyfg/jzdb/3.htm","notes":"同名建筑有多个轮廓，暂按建筑群关联"},
  "H089":{"kind":"faculty","style":0,"levels":4,"notes":"南二楼南侧朝绿地，开间待核"},
  "H165":{"kind":"faculty","style":1,"levels":5,"notes":"南三楼位置据底图，入口待核"},
- "H093":{"kind":"faculty","style":1,"levels":5,"notes":"南六楼朝向和窗列待核"}
+ "H093":{"kind":"faculty","style":1,"levels":5,"notes":"南六楼朝向和窗列待核"},
+ "H031":{"kind":"dorm","front":"S","notes":"南侧实拍。底图楼层标签为五，首层及五排阳台画作六层，背面与开间数量暂估。"},
+ "H029":{"kind":"food","front":"S","notes":"南、东两面按路口和食堂与五栋同框照片配准。转角雕塑、圆窗、菱形窗、两层骑楼。"},
+ "H066":{"kind":"lab","front":"N","section":{"setback":11.6,"sideInset":1.6,"podium":9.6,"top":22.2},"notes":"北面实拍。低层双体、蓝玻璃门厅、上部错列百叶和退台。层高、退距、各层宽度及背面暂估。"}
 }

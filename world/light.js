@@ -37,7 +37,8 @@ function sunshine(world,withTrees){
  }
  for(const g of world.units){
   if(['H004','W104635023','W103495743'].includes(g.id))continue;
-  roofShadow(g.rings,g.z,g.height)
+  if(g.parts)for(const v of g.parts)roofShadow([v.ring],g.z+v.base,v.top-v.base);
+  else roofShadow(g.rings,g.z,g.height)
  }
  for(const [u,v,a,b,n,style] of LIBRARY_BLOCKS){
   const x=-220+(u-474)/4.15,y=-222+(v-828)/4.15,w=(a-u)/4.15,d=(b-v)/4.15;
@@ -52,10 +53,10 @@ function sunshine(world,withTrees){
    const i=root(t.x-SUN_X*(h+t.z),t.y-SUN_Y*(h+t.z));
    roots[i]=Math.max(roots[i],h<.65?4:3);
   }
-  for(const [x,y,z,r,d] of model.leaves)
-   stamp(t.x+x*t.r,t.y+y*t.r,t.z+(z+d*.51)*t.h,Math.max(.21,r*t.r*.80));
-  for(const [a,b,r] of model.branches)if(r>.68)
-   for(let j=0;j<=22;j++)stamp(t.x+t.r*(a[0]+(b[0]-a[0])*j/22),t.y+t.r*(a[1]+(b[1]-a[1])*j/22),t.z+t.h*(a[2]+(b[2]-a[2])*j/22))
+  for(const [x,y,z,r,d] of model.shadowLeaves)
+   stamp(t.x+x*t.r,t.y+y*t.r,t.z+(z+d*.51)*t.h,Math.max(.21,r*t.r*.89));
+  for(const [a,b,r] of model.branches)if(r>.8)
+   for(let j=0;j<=9;j++)stamp(t.x+t.r*(a[0]+(b[0]-a[0])*j/9),t.y+t.r*(a[1]+(b[1]-a[1])*j/9),t.z+t.h*(a[2]+(b[2]-a[2])*j/9))
  }
  return world[key]={heights,roots}
 }

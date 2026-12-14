@@ -1,4 +1,5 @@
 // BEGIN CAMERA
+const rendererSource=document.currentScript?.textContent.split('// BEGIN'+' CAMERA')[0];
 function boot(){
  const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d'),model=worldData();
  const nav=[...$('nav').children],n=960,cache=new Map(),thumbs=new Map();
@@ -67,22 +68,33 @@ function boot(){
  $('trees').onclick=()=>{trees=!trees;if(!trees&&inspecting)$('inspect').click();cache.clear();thumbs.clear();request()};
  $('labels').onclick=()=>{labels=!labels;request()};
  $('plus').onclick=()=>zoomAt(1.4);$('minus').onclick=()=>zoomAt(1/1.4);
- function select(u){
+ const walk={
+  H031:[3,'韵苑五栋','南面 · 弧形阳台与通高门洞'],
+  H029:[3,'韵苑学生食堂','东南角 · 圆窗、菱形窗与球形雕塑'],
+  W1228689191:[3,'计算机与人工智能大楼','双翼与连桥 · 部分朝向暂定'],
+  H066:[2,'WISCO联合实验室','北面 · 裙房与上部退距暂估']
+ };
+ function select(u,fromSearch=false){
+  if(walk[u.id]&&fromSearch&&dir!==walk[u.id][0])orient(walk[u.id][0]);
   if(u.id==='H004'||u.id==='W104635023')return go('lib');
   if(u.id==='H012')return go('south');
   activate('');
   [cx,cy]=project(u.x,u.y,u.z+u.height/2,dir);
-  zoom=Math.max(1,Math.min(3,innerWidth/(2*(u.r-u.l+u.b-u.t)+180),innerHeight/(u.r-u.l+u.b-u.t+u.height*2.5+150)));
+  const span=u.r-u.l+u.b-u.t;
+  zoom=Math.max(fitScale,Math.min(walk[u.id]?4:3,(innerWidth-32)/(2*span+64),
+    Math.max(90,innerHeight-(innerWidth<=940?225:144))/(span+u.height*2.5+52)));
+  if(walk[u.id]){notice(walk[u.id][1],u.id+' · '+walk[u.id][2]);request();return}
   notice(u.name||u.id,(u.name?u.id+' · ':'')+(u.way?'OSM 轮廓':'补绘轮廓')+' · '+(u.floors?'标注 '+u.floors+' 层':'层高估绘'));request()
  }
  function find(open){
   const s=$('query').value.trim().toUpperCase(),list=$('results');
-  const found=model.units.filter(u=>u.name.toUpperCase().includes(s)||u.id.includes(s)).sort((a,b)=>Number(b.name===s||b.id===s)-Number(a.name===s||a.id===s));
-  if(!open&&s&&found.length){select(found[0]);$('query').blur();return}
+  const term=s.replace(/\s/g,'').replace('韵苑5栋','韵苑五栋').replace('韵苑食堂','韵苑学生食堂');
+  const found=model.units.filter(u=>u.name.toUpperCase().replace(/\s/g,'').includes(term)||u.id.includes(term)).sort((a,b)=>Number(b.name===s||b.id===s)-Number(a.name===s||a.id===s));
+  if(!open&&s&&found.length){select(found[0],true);$('query').blur();return}
   list.replaceChildren();list.hidden=!s;
   for(const u of found.slice(0,24)){
    const b=document.createElement('button');b.textContent=(u.name||'未命名建筑')+' · '+u.id;
-   b.onclick=()=>{select(u);$('query').value=''};list.append(b)
+   b.onclick=()=>{select(u,true);$('query').value=''};list.append(b)
   }
   if(!found.length){const a=document.createElement('span');a.textContent='未找到这栋楼，试试楼号';list.append(a)}
  }
@@ -106,6 +118,14 @@ function boot(){
   const over=(z)=>unproject(a,b+(dir===4?0:z*2.5),dir);
   const at=over(12);
   if(at[0]>-288&&at[0]<-164&&at[1]>-350&&at[1]<-214)return go('lib');
+  for(const unit of model.units)if(unit.parts){
+   for(const part of unit.parts){
+    for(const f of [1,.75,.5,.25,0]){
+     const [x,y]=over(unit.z+part.base+(part.top-part.base)*f);
+     if(pointIn(x,y,part.ring))return select(unit)
+    }
+   }
+  }
   const u=model.units.filter(u=>[1,.5,0].some(f=>{
    const [x,y]=over(u.z+u.height*f);
    return x>=u.l&&x<=u.r&&y>=u.t&&y<=u.b&&pointIn(x,y,u.rings[0])&&!u.rings.slice(1).some(p=>pointIn(x,y,p))
@@ -146,15 +166,46 @@ function boot(){
    activate('');notice();request()
   }
  });
- function tile(i,j,key,low){
-  const data=render(model,dir,trees,i*n,j*n,n,n);
+ // One in-flight tile. After every reply choose the closest missing tile
+ // for the *current* camera; a fast drag cannot queue stale frames.
+ let worker=null,inFlight=false;
+ if(typeof Worker==='function'&&rendererSource){
+  const source=rendererSource+`
+   const scene=worldData();
+   self.onmessage=({data:msg})=>{
+    const {i,j,n,dir,trees}=msg;
+    const buffer=render(scene,dir,trees,i*n,j*n,n,n).pixels.buffer;
+    self.postMessage({...msg,buffer},[buffer])
+   };
+  `;
+  let url;
+  try{
+   url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+   worker=new Worker(url);
+   worker.onerror=e=>{
+    e.preventDefault();worker.terminate();worker=null;inFlight=false;request()
+   };
+   worker.onmessage=({data})=>{
+    inFlight=false;
+    if(data.dir===dir&&data.trees===trees)storeTile(data.buffer,data.key,data.low);
+    request()
+   }
+  }catch{worker=null}
+  finally{if(url)URL.revokeObjectURL(url)}
+ }
+ function storeTile(buffer,key,low){
   const img=document.createElement('canvas');img.width=img.height=n;
-  img.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.pixels.buffer),n,n),0,0);
-  const thumb=document.createElement('canvas');thumb.width=thumb.height=n/4;
-  const c=thumb.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(img,0,0,n/4,n/4);
-  thumbs.set(key,thumb);
-  if(!low){cache.set(key,img);while(cache.size>28)cache.delete(cache.keys().next().value)}
-  return low?thumb:img
+  img.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buffer),n,n),0,0);
+  if(!thumbs.has(key)){
+   const thumb=document.createElement('canvas');thumb.width=thumb.height=n/4;
+   const c=thumb.getContext('2d');c.imageSmoothingQuality='medium';c.drawImage(img,0,0,n/4,n/4);
+   thumbs.set(key,thumb)
+  }
+  if(!low){
+   cache.set(key,img);
+   while(cache.size>28)cache.delete(cache.keys().next().value)
+  }
+  return low?thumbs.get(key):img
  }
  function draw(){
   raf=0;const w=canvas.width,h=canvas.height;
@@ -174,14 +225,19 @@ function boot(){
   ctx.imageSmoothingEnabled=zoom<.8;
   for(const {i,j,key} of queue){
    let img=low?thumbs.get(key):cache.get(key);
+   if(!low&&img){cache.delete(key);cache.set(key,img)}
    if(!img){
-    if(performance.now()-start>44){pending=true;img=thumbs.get(key)}
-    else img=tile(i,j,key,low)
+    if(worker){
+     pending=true;
+     if(!inFlight){inFlight=true;worker.postMessage({i,j,n,dir,trees,key,low})}
+     img=thumbs.get(key)
+    }else if(performance.now()-start>16){pending=true;img=thumbs.get(key)}
+    else img=storeTile(render(model,dir,trees,i*n,j*n,n,n).pixels.buffer,key,low)
    }
    if(img)ctx.drawImage(img,px(i*n),py(j*n),px(i*n+n)-px(i*n),py(j*n+n)-py(j*n))
   }
-  if(pending)request();
-  $('loading').hidden=true;
+  if(pending&&!worker)request();
+  $('loading').hidden=thumbs.size>0;
   canvas.dataset.ready=String(!pending);
   $('scale').textContent=Math.round(zoom*100)+'%';
   $('face').textContent=['西南视角','西北视角','东北视角','东南视角','北向俯视'][dir];
@@ -211,6 +267,14 @@ function boot(){
   if(active==='all')go('all');else request()
  }
  window.addEventListener('resize',resize);
- resize();go(places[location.hash.slice(1)]?location.hash.slice(1):location.hash==='#all'?'all':'lib')
+ const stop=$('walk');
+ stop.onchange=()=>{
+  const unit=model.units.find(u=>u.id===stop.value);stop.value='';
+  if(unit)select(unit,true)
+ };
+ resize();
+ const hash=location.hash.slice(1);
+ const start=model.units.find(u=>u.id===hash&&walk[u.id]);
+ if(start)select(start,true);else go(places[hash]?hash:hash==='all'?'all':'lib')
 }
 requestAnimationFrame(boot);

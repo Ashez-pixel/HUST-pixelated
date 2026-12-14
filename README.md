@@ -1,16 +1,35 @@
 # 像素华科 · HUST Pixelated
 
-**V0.7 · 一张校园地图，四个斜视方向。** 下载并打开 [dist/index.html](dist/index.html)，初始镜头在图书馆。按 F 看全校，向下滚动缩小，向上滚动放大。HTML 可离线运行，无需单独下载图片或启动服务器。
+**V0.8 · 一张校园地图，四个斜视方向。** 下载并打开 [dist/index.html](dist/index.html)，初始镜头在图书馆。按 F 看全校，向下滚动缩小，向上滚动放大。HTML 可离线运行，无需单独下载图片或启动服务器。
 
 ![喻家山、主校区与东校区](world/campus.png)
 
-[正交路网俯视图](world/streets.png) · [南一楼和广场](world/south.png) · [图书馆南侧](world/library.png)
+[原始路网俯视图](world/streets.png) · [南一楼和广场](world/south.png) · [图书馆南侧](world/library.png)
+
+## 东区实拍 · 第一期
+
+![韵苑路口](world/yunyuan.png)
+
+选择右上角「东区实拍」即可在校园中定位。以下图片均由同一份地图渲染，原始照片和视频不随仓库分发。
+
+| 编号 | 预览 | 依据与待核实内容 |
+|---|---|---|
+| H031 | [韵苑 5 栋](world/dorm5.png) | 南侧弧形阳台、空调架、三角山花与通高凹口。按照片中首层和五排阳台画成六层，底图标注五层。北翼与各段开间按轮廓推算。 |
+| H029 | [韵苑学生食堂](world/canteen.png) | 据同框照片判断南侧圆窗、东侧菱形窗和东南角雕塑的位置。过街线、停车区与宣传栏为示意。 |
+| W1228689191 | [计算机与人工智能大楼](world/computer.png) · [内院](world/theatre.png) | 一条连通轮廓拆为两组玻璃带窗楼体、连桥、V 形支撑和红褐色体块。翼楼实际层高与部分立面方位待核。 |
+| H066 | [WISCO联合实验室](world/wisco.png) | 北侧照片确定蓝玻璃门厅、浅色设备裙房与高层错列百叶。上部宽度和退距分别用 sideInset 和 setback 调整，数值为估绘。 |
+
+体块在 [world/east.js](world/east.js)，各侧细节在 [world/details.js](world/details.js)，H066 的尺寸参数在 [world/facades.json](world/facades.json)。入口文件支持追加 #H031、#H029、#W1228689191、#H066 直达。路网变化会改变自动种植的位置和编号，旧版树木记录需按现场位置重新核对。
+
+## 地图性能
+
+仅首次绘制某种树形和方向时计算枝叶遮挡，后续复用带深度的树冠像素。树种、冠幅和树高仍由每棵树单独控制，微小叶簇合并计算投影。地图使用内嵌 Web Worker 在后台绘制，拖动时优先补当前视口中央的图块。镜头变化后丢弃过时的方向和树木状态。浏览器禁用 Worker 时使用同步渲染。首次加载、全校缩图和切换方向仍需逐块生成。
 
 ## 八种树形与晨光
 
 ![树形样本](world/trees.png)
 
-从左到右，编号 0–7 对应平展梧桐、高叉梧桐、常绿阔叶、庭园小乔木、雪松、尖塔形针叶、山林阔叶、香樟形。每套树形复用五种固定分枝变化。树冠与投影共用枝叶坐标，四个斜视共用东南方向的晨光，北向俯视保留清晰的底图。当前 16,823 棵均为估绘，树形编号只描述外观。道路选用两套梧桐，广场保留雪松，其他区域按地形暂配。
+从左到右，编号 0–7 对应平展梧桐、高叉梧桐、常绿阔叶、庭园小乔木、雪松、尖塔形针叶、山林阔叶、香樟形。每套树形复用五种固定分枝变化。树冠与投影共用枝叶坐标，四个斜视共用东南方向的晨光，北向俯视保留清晰的底图。当前 17,478 棵均为估绘，树形编号只描述外观。道路选用两套梧桐，广场保留雪松，其他区域按地形暂配。
 
 点「认树」再点树冠可看编号、高度与冠幅。密集处建议先切换俯视并放大。点回「认树」退出。将已核实的树按编号写入 [world/planting.json](world/planting.json)，再运行构建。示例中的 T-380_390 是广场西侧的第一棵雪松。
 
@@ -22,7 +41,7 @@ h 是高度，r 是冠幅的一半，单位均为米。可用 x、y 移位，原
 
 ## 建筑实拍与暂定立面
 
-[建筑逐栋参数](world/facades.json) 记录首批 21 条轮廓的单独调整与部分参考链接。网页包含图集、项目介绍和效果图，入口方位和各侧细节仍需实拍核对。[自动立面](world/profile.py) 按建筑用途、轮廓、层数和编号生成其余建筑的估绘参数。通用楼的 front 取 E、S、W、N，表示入口所在的墙面朝向。可为单独的楼填写如 `"faces":{"W":{"pitch":4.2,"balcony":false,"tone":2}}`，依次控制西侧开间、阳台和窗宽变化。图书馆和南一楼使用独立绘制函数。
+[建筑逐栋参数](world/facades.json) 记录首批 24 条轮廓的单独调整与部分参考链接。网页包含图集、项目介绍和效果图，入口方位和各侧细节仍需实拍核对。[自动立面](world/profile.py) 按建筑用途、轮廓、层数和编号生成其余建筑的估绘参数。通用楼的 front 取 E、S、W、N，表示入口所在的墙面朝向。可为单独的楼填写如 `"faces":{"W":{"pitch":4.2,"balcony":false,"tone":2}}`，依次控制西侧开间、阳台和窗宽变化。图书馆和南一楼使用独立绘制函数。
 
 ## 图书馆
 
@@ -32,7 +51,7 @@ h 是高度，r 是冠幅的一半，单位均为米。可用 x、y 移位，原
 
 - H004 与 W104635023 共用一组细绘几何，保留两个 OSM 编号。按所提供的 1∶1000 场地现状图，以南入口配准。西侧五层、北部四层、两处内院、低层连接体、东侧台阶、老馆两端三层和中部四层按图分区。东侧圆形设施按台阶示意。层高、窗列、屋面、门廊、颜色、停车车辆和喷泉造型仍为估绘。原始 PDF 不随仓库分发。
 - 南一楼 H012 沿主楼轴线校准两翼，保留三拱门、退台、雕像、旗杆和雪松阵列。其他楼沿轮廓生成立面、屋面和窗列，没有依据的层数只用于展示。753 条建筑轮廓含 570 条 OSM 与 183 条原有补绘记录，不能直接等同于独立建筑数。
-- 706 条校内道路及步道共用 2772 个源网格节点。沿主轴拟合，折线转为直角，中心线避让采样后的建筑轮廓。保留原始路径顺序和连接节点，新增折角不作为新路口。局部道路可能贴近、重叠或出现视觉交叉，路宽与通行性未逐段实测。南侧珞喻路及外部立交、匝道沿用 OSM 走向，保留安全岛、过街和信号设施示意。仅供观赏。
+- 706 条校内道路与步道按原 OSM 节点顺序连接，共 2,777 个投影坐标、3,251 条线段。校园网格整体旋转约 5.8°，保留相对朝向和弯道。路肩、行道树和虚线使用每段的切线与法线。旧版本的正交化、自动避让和整数点合并已移除。实际路宽、施工变化、地形与局部路口仍需实拍核对。南侧珞喻路及外部立交、匝道沿用 OSM 走向，保留安全岛、过街和信号设施示意。仅供观赏。
 - 一套 A 版像素坐标渲染所有缩放级别。斜视每米两个地面轴分别为 (2,−1) 和 (2,1) 像素，每米高度为 2.5 像素。图块按需绘制，全校缩图从相同图块采样。道路梧桐约 13–19 米，树种、树位、灯型、山高待核。原来的导入、影像对照、近景行人和点窗实验仍可通过下方历史入口查看。
 
 ## 漫游与复现
@@ -45,9 +64,9 @@ h 是高度，r 是冠幅的一半，单位均为米。可用 x、y 移位，原
 | 点击楼体或搜索名称和编号 | 移动到同一张地图中的目标 |
 | 在入口文件名后附加 #all、#lib、#south、#gate、#east 或 #hill | 指定起始镜头 |
 
-修改 world/library.json 的分块与层数，或 world/library.js 中的门廊等细节。world/axis.py 处理网格与道路避让，world/terrain.js 放置地物，world/renderer.js 与 world/blocks.js、world/south.js、world/canopy.js 绘制图块，world/camera.js 只管理视角与交互。地图数据来自 atlas/survey.json、atlas/layout.json 及 atlas/buildings.csv。
+修改 world/library.json 的分块与层数，或 world/library.js 中的门廊等细节。world/axis.py 将原始折线和建筑统一投影，world/terrain.js 放置地物，world/renderer.js 与 world/blocks.js、world/south.js、world/canopy.js 绘制图块，world/camera.js 只管理视角与交互。地图数据来自 atlas/survey.json、atlas/layout.json 及 atlas/buildings.csv。
 
-运行 python3 build.py 后用 node world/check.cjs 检查路网、投影、局部裁切和模拟镜头操作。安装 sharp 后可运行 node world/previews.cjs 生成本页图片。OSM 派生数据遵循下文 ODbL 标注。
+运行 python3 build.py 后用 node world/check.cjs 检查路网、投影、局部裁切和模拟镜头操作。用 node world/worker-check.cjs 测试后台渲染与缓存。安装 sharp 后可运行 node world/previews.cjs 生成本页图片。OSM 派生数据遵循下文 ODbL 标注。
 
 ---
 
@@ -75,7 +94,7 @@ V0.5 的密度样例只覆盖南一楼片区。更多设计见[数字孪生技�
 - Python 3 负责拼装全校页面。地图数据已内置，重新解析 OSM 时才需要 Pillow。
 - Node.js 负责测试、样例生成和可选的点窗联调服务。sharp 负责生成 PNG 和两版密度样例。
 
-仅构建 V0.6 主地图，使用 Python 3.9+，无需额外依赖。
+仅构建 V0.8 主地图，使用 Python 3.9+，无需额外依赖。
 
 ```sh
 python3 build.py
@@ -109,6 +128,6 @@ npm run check
 
 地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，由用户提供的 OSM 导出文件生成。atlas/survey.json 中的 OSM 派生数据库按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。截图补位来自用户提供的底图，公开分发前应另行核对底图授权。源码包不包含用户原始截图或含贡献者账号的 XML。
 
-用 python3 build.py 构建 V0.6。node test.cjs 测试 V0.5 地图生成、摄像机、点击、模拟影像载入、路网连续性、分层、路口安全岛与两种投影。浏览器排版和实网服务未实测。安装 sharp 后可运行 node previews-v05.cjs 生成 PNG。若要从同一份原始地图重新派生数据，安装 Pillow 后运行 python3 atlas/extract.py /path/to/map.osm，再构建。脚本使用该文件中的 way 编号和节点序列，更换 OSM 快照需核对编号和点序。
+用 python3 build.py 构建 V0.8。node test.cjs 测试 V0.5 地图生成、摄像机、点击、模拟影像载入、路网连续性、分层、路口安全岛与两种投影。浏览器排版和实网服务未实测。安装 sharp 后可运行 node previews-v05.cjs 生成 PNG。若要从同一份原始地图重新派生数据，安装 Pillow 后运行 python3 atlas/extract.py /path/to/map.osm，再构建。脚本使用该文件中的 way 编号和节点序列，更换 OSM 快照需核对编号和点序。
 
 atlas/boulevard.js 管理路段、路口、轨道、标线和立交。src/intersection.js 将路网投影到南门近景。atlas/map.js 绘制全校模型。src/campus.js 和 src/foliage.js 分别管理近景建筑与树木。另行导入 XML 或 Overpass JSON 仅临时更新全校建筑和补充道路，不会重建边界或覆盖路口细绘逻辑。

@@ -1,6 +1,6 @@
 {
   "name": "hust-pixelated",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "像素华科 · 华中科技大学 2.5D 像素校园",
   "engines": { "node": ">=20.9.0" },
@@ -9,8 +9,8 @@
     "build:density": "node density/render.cjs",
     "preview:images": "node world/previews.cjs",
     "windows": "node twin/server.cjs",
-    "test": "node world/check.cjs && node test.cjs && node twin/test.cjs && node density/test.cjs",
-    "check": "python3 build.py && node density/render.cjs && node world/check.cjs && node test.cjs && node twin/test.cjs && node density/test.cjs"
+    "test": "node world/check.cjs && node world/worker-check.cjs && node test.cjs && node twin/test.cjs && node density/test.cjs",
+    "check": "python3 build.py && node density/render.cjs && node world/check.cjs && node world/worker-check.cjs && node test.cjs && node twin/test.cjs && node density/test.cjs"
   },
   "devDependencies": { "sharp": "0.35.6" }
 }

@@ -62,19 +62,23 @@ function worldData(){
  for(const [x,y,w,d] of arena)patch(x-w-3,y-d-3,w*2+6,d*2+6,mask,1);
  const roads=[], forest=[], lamps=[],walls=[];
  for(const [width,p] of plan.routes)for(let i=1;i<p.length;i++){
-  let [x,y]=p[i-1],[a,b]=p[i],len=Math.abs(x-a)+Math.abs(y-b);
+  const [x,y]=p[i-1],[a,b]=p[i],len=Math.hypot(a-x,b-y);
   if(!len)continue;
-  if(x>a||y>b){[x,a]=[a,x];[y,b]=[b,y]}
   const r=width>=5?Math.ceil(width*.82):width===4?2:1;
-  roads.push({x,y,a,b,w:width,r,len});
+  roads.push({x,y,a,b,w:width,r,len,dx:(a-x)/len,dy:(b-y)/len});
  }
- // Two passes so paving does not cut through an adjoining road.
- for(const outer of [true,false])for(const {x,y,a,b,w,r} of roads){
-  const g=r+(outer?2:0);
-  for(let j=Math.max(-1830,Math.round(y)-g);j<=Math.min(490,Math.round(b)+g);j++)
-   for(let i=Math.max(-1370,Math.round(x)-g);i<=Math.min(2460,Math.round(a)+g);i++){
+ // Capsule around each surveyed centreline, with round joins and shared ends.
+ for(const {x,y,a,b,w,r,len,dx,dy} of roads){
+  const g=r+2,code=w<4?6:w<5?7:8;
+  const left=Math.max(-1370,Math.floor(Math.min(x,a)-g)),right=Math.min(2460,Math.ceil(Math.max(x,a)+g));
+  const bottom=Math.min(490,Math.ceil(Math.max(y,b)+g));
+  for(let j=Math.max(-1830,Math.floor(Math.min(y,b)-g));j<=bottom;j++)
+   for(let i=left;i<=right;i++){
+    const u=i-x,v=j-y,t=Math.min(len,Math.max(0,u*dx+v*dy));
+    const d=(u-dx*t)**2+(v-dy*t)**2;
+    if(d>g*g)continue;
     const k=ix(i,j);
-    if(land[k])land[k]=Math.max(land[k],outer?5:w<4?6:w<5?7:8);
+    if(land[k])land[k]=Math.max(land[k],d<=r*r?code:5);
    }
  }
  for(let j=-1740;j< -450;j++)for(let i=-1260;i<2200;i++){
@@ -86,7 +90,9 @@ function worldData(){
   const x=(l+r)/2,y=(b+t)/2,{style,levels,kind}=u.design;
   const step=({arena:5.4,pool:5.5,food:4.7,hall:5.6,dorm:3.25,home:3.25,utility:3,lab:4.6,museum:4.65})[kind]||3.65;
   polygon(u.rings,mask,1);
-  return {...u,x,y,l,r,t,b,levels,style,step,z:alt[ix(x,y)],height:levels*step+1}
+  const parts=eastMasses(u);
+  return {...u,x,y,l,r,t,b,levels,style,step,z:alt[ix(x,y)],parts,
+          height:parts?Math.max(...parts.map(p=>p.top)):levels*step+1}
  });
  patch(-285,-370,127,151,mask,1);
  patch(-280,-214,45,9,mask,1);
@@ -121,16 +127,16 @@ function worldData(){
    plant(-220+33*d,-210+j*9,'garden',5.3,3.1,true)
   }
  }
- for(const {x,y,a,b,w,r,len} of roads)if(w>=4&&len>=9){
-  const dx=+(x!==a),dy=1-dx;
+ for(const {x,y,w,r,len,dx,dy} of roads)if(w>=4&&len>=9){
+
   for(const d of [-1,1]){
    for(let t=5+rnd()*4;t<len-2;t+=10+rnd()*3){
-    const u=x+t*dx+d*dy*(r+4),v=y+t*dy+d*dx*(r+4);
+    const u=x+t*dx-d*dy*(r+4),v=y+t*dy+d*dx*(r+4);
     if(w>=5)plant(u,v,'plane',13+6*rnd(),6.3+2.4*rnd());
     else if(rnd()<.65)plant(u,v,'broad',9+6*rnd(),4.3+2.4*rnd());
    }
    if(w>4)for(let t=16;t<len-4;t+=38){
-    const u=x+t*dx+d*dy*(r+1.5),v=y+t*dy+d*dx*(r+1.5);
+    const u=x+t*dx-d*dy*(r+1.5),v=y+t*dy+d*dx*(r+1.5);
     if(land[ix(u,v)]===5&&!mask[ix(u,v)])lamps.push([u,v,0]);
    }
   }
@@ -146,6 +152,14 @@ function worldData(){
  for(const t of forest)if(t.type!=='cedar'&&Math.abs(t.x)>38&&Math.abs(t.x)<55&&t.y>33&&t.y<171){
   t.r=Math.min(t.r,Math.max(2.6,Math.abs(t.x)-44)); t.h=Math.min(t.h,13);
  }
- return {units,forest:applySurvey(forest,PLANTING,alt,ix),lamps,arena,roads,walls,ix,M,land,alt}
+ // Keep the photographed shopfront, crossing and lab forecourt clear.
+ const planted=forest.filter(({x,y})=>!(
+  (x>1668&&x<1801&&y>-681&&y< -641)||
+  (x>1720&&x<1738&&y>-723&&y< -676)||
+  (x>1681&&x<1734&&y>-123&&y< -94)||
+  (x>1617&&x<1641&&y>-259&&y<-218)||
+  (x>1538&&x<1575&&y>-246&&y< -171)
+ ));
+ return {units,forest:applySurvey(planted,PLANTING,alt,ix),lamps,arena,roads,walls,ix,M,land,alt}
 }
 const U=2944,V=1962;
