@@ -4,7 +4,17 @@ function boot(){
  const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d'),model=worldData();
  const nav=[...$('nav').children],n=960,cache=new Map(),thumbs=new Map();
  let cx=0,cy=0,dir=0,lastDir=0,zoom=1,trees=true,labels=false,active='',raf=0,fitScale=0,box;
+ const hash=location.hash.slice(1);
+ const wuhanNight=()=>{const hour=(new Date().getUTCHours()+8)%24;return hour>=18||hour<6};
+ let timed=!/-(night|day)$/.test(hash),night=timed?wuhanNight():hash.endsWith('-night');
+ function lighting(next){
+  if(night===next)return;
+  night=next;cache.clear();thumbs.clear();request()
+ }
+ $('night').onclick=e=>{timed=!!e?.shiftKey;lighting(timed?wuhanNight():!night)};
+ window.setInterval?.(()=>{if(timed)lighting(wuhanNight())},60000);
  const places={
+  river:[1639,-337,430,253,'东区小河','水面比路面低约 '+model.river.drop+' 米 · 岸壁与桥栏估绘'],
   lib:[-220,-267,636,392,'图书馆','新老馆 · 体量据场地图，立面估绘'],
   south:[0,54,907,484,'南一楼','三拱门 · 广场 · 雕像'],
   gate:[0,248,665,365,'关山口','珞喻路 · 车道与信号设施估绘'],
@@ -34,7 +44,7 @@ function boot(){
    cx=(box[0]+box[2])/2;cy=(box[1]+box[3])/2;zoom=fitScale;notice()
   }else{
    const [x,y,a,b,name,sub]=places[id];
-   [cx,cy]=project(x,y,id==='hill'?70:id==='gate'?0:9,dir);
+   [cx,cy]=project(x,y,id==='hill'?70:id==='gate'||id==='river'?0:9,dir);
    zoom=Math.min(3,Math.max(.15,(w-24)/a),Math.max(.18,(h-(w<=940?200:134))/b));
    if(id==='hill')zoom=Math.max(zoom,fitScale);
    if(id==='lib'&&dir===4)zoom=Math.min(zoom*1.16,(h-132)/508);
@@ -158,7 +168,7 @@ function boot(){
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){$('results').hidden=true;$('query').blur();notice();return}
   if(document.activeElement===$('query')||e.ctrlKey||e.metaKey||e.altKey)return;
-  const id={f:'all',l:'labels',t:'trees',r:'next',n:'plan',h:'lib','+':'plus','=':'plus','-':'minus'}[e.key.toLowerCase()];
+  const id={f:'all',l:'labels',t:'trees',b:'night',r:'next',n:'plan',h:'lib','+':'plus','=':'plus','-':'minus'}[e.key.toLowerCase()];
   if(id)$(id).click();
   if(e.key.startsWith('Arrow')){
    e.preventDefault();const n=82/zoom;
@@ -173,8 +183,8 @@ function boot(){
   const source=rendererSource+`
    const scene=worldData();
    self.onmessage=({data:msg})=>{
-    const {i,j,n,dir,trees}=msg;
-    const buffer=render(scene,dir,trees,i*n,j*n,n,n).pixels.buffer;
+    const {i,j,n,dir,trees,night}=msg;
+    const buffer=render(scene,dir,trees,i*n,j*n,n,n,night).pixels.buffer;
     self.postMessage({...msg,buffer},[buffer])
    };
   `;
@@ -187,7 +197,7 @@ function boot(){
    };
    worker.onmessage=({data})=>{
     inFlight=false;
-    if(data.dir===dir&&data.trees===trees)storeTile(data.buffer,data.key,data.low);
+    if(data.dir===dir&&data.trees===trees&&data.night===night)storeTile(data.buffer,data.key,data.low);
     request()
    }
   }catch{worker=null}
@@ -221,6 +231,7 @@ function boot(){
   const low=zoom<=.31||queue.length>28;
   queue.sort((a,b)=>a.d-b.d);
   const start=performance.now();let pending=false;
+  canvas.style.backgroundColor=night?'#111e32':'';
   ctx.clearRect(0,0,w,h);
   ctx.imageSmoothingEnabled=zoom<.8;
   for(const {i,j,key} of queue){
@@ -229,10 +240,10 @@ function boot(){
    if(!img){
     if(worker){
      pending=true;
-     if(!inFlight){inFlight=true;worker.postMessage({i,j,n,dir,trees,key,low})}
+     if(!inFlight){inFlight=true;worker.postMessage({i,j,n,dir,trees,night,key,low})}
      img=thumbs.get(key)
     }else if(performance.now()-start>16){pending=true;img=thumbs.get(key)}
-    else img=storeTile(render(model,dir,trees,i*n,j*n,n,n).pixels.buffer,key,low)
+    else img=storeTile(render(model,dir,trees,i*n,j*n,n,n,night).pixels.buffer,key,low)
    }
    if(img)ctx.drawImage(img,px(i*n),py(j*n),px(i*n+n)-px(i*n),py(j*n+n)-py(j*n))
   }
@@ -242,7 +253,7 @@ function boot(){
   $('scale').textContent=Math.round(zoom*100)+'%';
   $('face').textContent=['西南视角','西北视角','东北视角','东南视角','北向俯视'][dir];
   $('needle').style.transform='rotate('+[-63.43,-116.57,116.57,63.43,0][dir]+'deg)';
-  for(const [id,value] of [['trees',trees],['inspect',inspecting],['labels',labels],['plan',dir===4]]){
+  for(const [id,value] of [['night',night],['trees',trees],['inspect',inspecting],['labels',labels],['plan',dir===4]]){
    $(id).classList.toggle('active',value);$(id).setAttribute('aria-pressed',value)
   }
   if(chosen){
@@ -269,12 +280,14 @@ function boot(){
  window.addEventListener('resize',resize);
  const stop=$('walk');
  stop.onchange=()=>{
+  if(stop.value==='river'){stop.value='';orient(3);go('river');return}
   const unit=model.units.find(u=>u.id===stop.value);stop.value='';
   if(unit)select(unit,true)
  };
  resize();
- const hash=location.hash.slice(1);
- const start=model.units.find(u=>u.id===hash&&walk[u.id]);
- if(start)select(start,true);else go(places[hash]?hash:hash==='all'?'all':'lib')
+ const target=hash.replace(/-(night|day)$/,'');
+ const start=model.units.find(u=>u.id===target&&walk[u.id]);
+ if(target==='river')orient(3);
+ if(start)select(start,true);else go(places[target]?target:target==='all'?'all':'lib')
 }
 requestAnimationFrame(boot);

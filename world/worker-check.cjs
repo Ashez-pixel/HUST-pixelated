@@ -20,8 +20,8 @@ class Worker{
   thread=new Thread('const {parentPort}=require("node:worker_threads");const self={postMessage:(msg,t)=>parentPort.postMessage(msg,t)};\n'+src+'\nparentPort.on("message",data=>self.onmessage({data}));',{eval:true});
   thread.on('message',data=>{
    if(!seen.length){
-    const {dir,trees,i,j,n,buffer}=data;
-    const a=render(model,dir,trees,i*n,j*n,n,n);
+    const {dir,trees,i,j,n,night,buffer}=data;
+    const a=render(model,dir,trees,i*n,j*n,n,n,night);
     assert(Buffer.from(a.pixels.buffer).equals(Buffer.from(buffer)))
    }
    seen.push(data.key);this.onmessage({data});tasks.shift()?.()
@@ -41,8 +41,10 @@ async function settle(){
 }
 (async()=>{
  flush();assert.equal(dom.title.textContent,'WISCO联合实验室');
- dom.next.click();dom.trees.click();flush();await settle();
- dom.trees.click();dom.walk.value='H031';dom.walk.onchange();await settle();
+ dom.night.click();dom.next.click();dom.trees.click();flush();await settle();
+ dom.trees.click();dom.walk.value='river';dom.walk.onchange();await settle();
+ assert.equal(dom.title.textContent,'东区小河');
+ dom.walk.value='H031';dom.walk.onchange();await settle();
  assert.equal(dom.title.textContent,'韵苑五栋');
  const count=seen.length;
  dom.map.onwheel({deltaY:-150,clientX:195,clientY:422,preventDefault(){}});await settle();

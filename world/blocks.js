@@ -34,25 +34,28 @@ function generic(g){
   const band=(l,r,h,b,c,d=.12)=>face([at(l,h,d),at(r,h,d),at(r,b,d),at(l,b,d)],c);
   face([[x,y,z],[a,b,z],[a,b,t],[x,y,t]],edge,slate);
   if(len<2.9)continue;
-  const count=Math.max(1,Math.round(len/pitch)),step=len/count;
+  const rows=g.openings?.edges?.[rings.indexOf(p)+"/"+j],autoCount=Math.max(1,Math.round(len/pitch));
   const portal=j===design.edge&&p===rings[0]&&len>=8;
-  const bay=Math.floor(count/2);
+  const count=rows?.[0]?.length||autoCount,step=len/count,bay=Math.floor(count/2);
   const width=curtain?.92:lab?.72:kind==='utility'?.39:.59+tone*.031;
   for(let k=0;k<levels;k++){
+   const row=rows?.[k],count=row?.length||autoCount,step=len/count;
    const h=k*floorH+.92,high=h+floorH*(curtain?.81:lab?.51:.66);
    if(curtain||balcony||kind==='faculty')line(at(0,h-.16),at(len,h-.16),lit?trim:cap);
-   if(curtain)band(.32,len-.32,h,high,ink);
+   if(curtain&&!row)band(.32,len-.32,h,high,ink);
    for(let m=0;m<count;m++){
     const l=(m+(1-width)/2)*step,r=l+width*step;
     const pick=(m*17+k*29+seed+tone*31+m*k)%31;
     const cc=lit?panes[pick%6]:panes[pick%2];
-    if(k===0&&portal&&Math.abs(m-bay)<(count>9?2:1)){
-     band(m*step,(m+1)*step,.12,floorH,ink,.2);
-     line(at(l,.1,.3),at(l,floorH,.3),metal);
+    if(row?.[m]==='-')continue;
+    if(row?.[m]==='L'){band(l,r,h,high,slate);continue}
+    if(row?.[m]==='D'||(!row&&k===0&&portal&&Math.abs(m-bay)<(count>9?2:1))){
+     band(m*step,(m+1)*step,k*floorH+.12,(k+1)*floorH,ink,.2);
+     line(at(l,k*floorH+.1,.3),at(l,(k+1)*floorH,.3),metal);
      continue
     }
-    if(kind==='utility'&&m%3===0)continue;
-    band(l,r,h,high,cc,.17);
+    if(!row&&kind==='utility'&&m%3===0)continue;
+    band(l,r,h,high,nightPane(cc,seed+j*23+k*43+m*79),.17);
     line(at(l,h,.2),at(r,h,.2),lit?steel:grey);
     if(step>3.3)line(at((l+r)/2,h,.25),at((l+r)/2,high,.25),lit?metal:slate);
     if(curtain||lab)line(at(l,high-.72,.24),at(r,high-.72,.24),metal);
@@ -66,7 +69,7 @@ function generic(g){
     }
    }
   }
-  if(portal){
+  if(portal&&!rows?.[0]){
    const mid=(bay+.5)*step,w=Math.min(len*.4,step*(count>9?1.55:.8)),h=floorH+.23;
    const l=mid-w,r=mid+w;
    const c=kind==='food'?maroon:lit?trim:cap;

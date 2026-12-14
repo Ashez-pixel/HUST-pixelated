@@ -70,6 +70,37 @@ for(const id of ['H029','H031','H066','W1228689191']){
   assert.equal(diff,0,id+' '+d+' tile mismatch '+diff)
  }
 }
+assert.deepEqual(building('H031').openings.south.map(s=>s.repeats),[[2,2,2],[2,2,1],[1,2,2],[2,2,2,2]]);
+const fins=building('H066').openings.north.fins;
+assert.equal(fins[2].match(/WW/g).length,6);
+assert.notEqual(fins[1],fins[2]);
+assert.equal(building('H029').openings.cornerWindows,3);
+assert.equal(m.river.way,944515200);
+assert.equal(m.river.drop,3.5);
+assert.equal(m.river.bridges.length,6);
+for(const {x,y,start,end,dx,dy} of m.river.bridges){
+ const t=(start+end)/2,k=m.ix(x+t*dx,y+t*dy);
+ assert(m.river.deck.has(k)&&m.land[k]>=6&&m.land[k]<=8&&m.alt[k]===0);
+}
+for(let d=0;d<5;d++)for(const [x,y,z,night] of [[1639,-337,0,false],[1707,-694,6,true]]){
+ const [u,v]=project(x,y,z,d).map(Math.round);
+ const a=render(m,d,true,u-220,v-130,440,260,night);
+ const b=render(m,d,true,u-135,v-92,270,184,night);
+ for(let j=0;j<184;j++)for(let i=0;i<270;i++)
+  assert.equal(a.pixels[(j+38)*440+i+85],b.pixels[j*270+i],'seam '+d+' '+x+' '+i+','+j);
+ if(!night){
+  assert(a.depth.includes(-350));
+  assert(!a.depth.some(h=>h< -350));
+  assert.equal(a.depth.some(h=>h<0&&h> -350),d!==4);
+ }else if(d===3){
+  const day=render(m,d,true,u-220,v-130,440,260,false);
+  for(const color of [0xffadff37,0xfffbfff3,0xff572f17]){
+   assert(a.pixels.includes(color),'missing sign color '+color);
+   assert(!day.pixels.includes(color))
+  }
+ }
+}
+console.log('Verified balcony divisions, louvers, lighted shop, river, bridge decks and crops.');
 // Headless camera regression, including four directions, pointer anchoring and fit.
 const frames=[],ctx={putImageData(){},drawImage(){},clearRect(){},fillRect(){},fillText(){},measureText(){return {width:48}}};
 const el=id=>({id,dataset:{},style:{},children:[],value:'',setAttribute(){},blur(){},setPointerCapture(){},replaceChildren(){},append(){},click(){this.onclick()},classList:{toggle(k,v){this[k]=v}},getContext(){return ctx}});
@@ -80,6 +111,9 @@ Function('worldData','plan','project','unproject','pointIn','fromGrid','render',
  ()=>m,plan,project,unproject,()=>false,p=>p,()=>({pixels:new Uint32Array(1)}),doc,window,1440,900,fn=>frames.push(fn),class{},{hash:''});
 function flush(){let i=0;while(frames.length){assert(++i<200);frames.shift()()}}
 flush();assert.equal(dom.title.textContent,'图书馆');
+const initial=dom.night.classList.active;
+window.keydown({key:'b'});flush();assert.equal(dom.night.classList.active,!initial);
+dom.night.onclick({shiftKey:true});flush();assert.equal(dom.night.classList.active,initial);
 dom.inspect.click();flush();
 assert.equal(dom.title.textContent,'认树');
 dom.map.onpointerdown({pointerId:1,clientX:720,clientY:450});

@@ -57,7 +57,8 @@ function worldData(){
  polygon([plan.border],land,1);
  for(const g of plan.green)polygon(g,land,2);
  polygon([plan.mountain],land,3);
- for(const g of plan.water)polygon(g,land,4);
+ const river={...plan.river,bridges:[],deck:new Set()},channel=plan.water[river.index][0];
+ plan.water.forEach((g,i)=>polygon(g,land,i===river.index?9:4));
  const arena=[[-710,-253,57,92],[573,-25,54,93],[1655,-524,52,90],[1491,-972,49,79]];
  for(const [x,y,w,d] of arena)patch(x-w-3,y-d-3,w*2+6,d*2+6,mask,1);
  const roads=[], forest=[], lamps=[],walls=[];
@@ -66,6 +67,21 @@ function worldData(){
   if(!len)continue;
   const r=width>=5?Math.ceil(width*.82):width===4?2:1;
   roads.push({x,y,a,b,w:width,r,len,dx:(a-x)/len,dy:(b-y)/len});
+ }
+ // Detect crossings before roads overwrite water cells. Keep the deck at grade.
+ const minX=Math.min(...channel.map(p=>p[0])),maxX=Math.max(...channel.map(p=>p[0]));
+ for(const road of roads){
+  const {x,y,a,dx,dy,len}=road;
+  if(Math.max(x,a)<minX||Math.min(x,a)>maxX)continue;
+  let start=-1;
+  for(let t=0;t<=Math.ceil(len);t++){
+   if(t<len&&land[ix(x+dx*t,y+dy*t)]===9&&pointIn(x+dx*t,y+dy*t,channel)){
+    if(start<0)start=t;
+   }else if(start>=0){
+    if(t-start>=4)river.bridges.push({...road,start:Math.max(0,start-1),end:Math.min(t+1,len)});
+    start=-1
+   }
+  }
  }
  // Capsule around each surveyed centreline, with round joins and shared ends.
  for(const {x,y,a,b,w,r,len,dx,dy} of roads){
@@ -78,11 +94,12 @@ function worldData(){
     const d=(u-dx*t)**2+(v-dy*t)**2;
     if(d>g*g)continue;
     const k=ix(i,j);
-    if(land[k])land[k]=Math.max(land[k],d<=r*r?code:5);
+    if(land[k]===9)river.deck.add(k);
+    if(land[k])land[k]=Math.max(land[k]===9?4:land[k],d<=r*r?code:5);
    }
  }
  for(let j=-1740;j< -450;j++)for(let i=-1260;i<2200;i++){
-  const k=ix(i,j);if(!land[k])continue;
+  const k=ix(i,j);if(!land[k]||land[k]===9)continue;
   alt[k]=hill(1031+metre*(C*i-S*j),1481+metre*(S*i+C*j))
  }
  const units=plan.units.map((u,index)=>{
@@ -160,6 +177,6 @@ function worldData(){
   (x>1617&&x<1641&&y>-259&&y<-218)||
   (x>1538&&x<1575&&y>-246&&y< -171)
  ));
- return {units,forest:applySurvey(planted,PLANTING,alt,ix),lamps,arena,roads,walls,ix,M,land,alt}
+ return {river,units,forest:applySurvey(planted,PLANTING,alt,ix),lamps,arena,roads,walls,ix,M,land,alt}
 }
 const U=2944,V=1962;

@@ -15,7 +15,7 @@ function limestone(x,y,w,d,f,bays,endBays,entrance=false){
        if(entrance&&!j&&south)continue;
        const a=mid-half,b=mid+half;
        patch(a-.24,b+.24,z-.1,z+2.44,j?slate:sill);
-       patch(a,b,z,z+2.24,j?rgb('344352'):pick([glass,slate,rgb('445c69')]));
+       patch(a,b,z,z+2.24,nightPane(j?rgb('344352'):pick([glass,slate,rgb('445c69')]),x+y+j*23+k*13+i*37));
        line(at(a,z+.08),at(b,z+.08),j?metal:blue);
        if(!j)line(at(mid,z+.24),at(mid,z+2.0),metal);
      }

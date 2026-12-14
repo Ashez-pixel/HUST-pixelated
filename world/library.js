@@ -70,7 +70,7 @@ function hall(u,v,a,b,n,style=0){
    if(!old)panel(.1,len-.1,z-.17,z+2.72,side?bronze:rgb('8b765a'));
    for(let i=0;i<num;i++){
     const l=.4+(i+(old?.22:.11))*step,r=.4+(i+(old?.78:.89))*step;
-    panel(l,r,z,z+2.48,side?ink:pane[(i+2*k+u)%5]);
+    panel(l,r,z,z+2.48,nightPane(side?ink:pane[(i+2*k+u)%5],u+v*13+side*9+i*23+k*37));
     line(at(l,z),at(r,z),side?metal:cream);
     line(at((l+r)/2,z+.1),at((l+r)/2,z+2.44),side?metal:rgb('8d9981'));
     if(!old)line(at(l,z+1.66),at(r,z+1.66),metal);

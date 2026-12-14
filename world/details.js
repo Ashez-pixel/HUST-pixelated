@@ -30,7 +30,7 @@ function drawEast(g){
    for(const t of [0,5.7]){
     const u=x+t*s;
     box(u-.4,y-.31,.8,.61,4.75,1.96,gun,coal,coal);
-    disk(u,y+.38,1,1,rgb(s===1?'47d09d':'ff5738'),s===1?5.15:6.14)
+    disk(u,y+.38,1,1,night?(s===1?LIT_GREEN:LIT_WARM):rgb(s===1?'47d09d':'ff5738'),s===1?5.15:6.14)
    }
   }
  }
@@ -40,7 +40,9 @@ function drawEast(g){
    const x=1759+i*19;
    line([x,-664,0],[x,-664,8.4],grey);
    line([x,-664,8.4],[x,-661,9.3],bone);
-   line([x,-661,9.3],[x,-659,9.22],ivory,2)
+   line([x,-661,9.3],[x,-659,9.22],night?LIT_LAMP:ivory,2);
+   glow(x,-660,9.3,10,9,142,108,54,10,true);
+   glow(x,-660,0,31,15,104,79,37,1.6)
   }
  }
  if(g.id==='H066'){
@@ -82,16 +84,22 @@ function drawEast(g){
     patch(0,L,0,h,rgb('765842'));continue
    }
    if(dorm&&S&&L>7){
-    const bays=Math.round(L/6.65),step=L/bays;
+    // South-facing edges run east to west. Use the photo order on the
+    // street side only. Inner court and rear balconies remain provisional.
+    const span=Math.min(p[0],q[0]),index=span<1760?0:span<1780?1:span<1800?2:3;
+    const groups=p[1]>-681?g.openings.south[index].repeats:null;
+    const bays=groups?.length||Math.round(L/6.65),unit=L/(groups?groups.reduce((a,b)=>a+b):bays*2);
+    let cursor=0;
     for(let j=0;j<bays;j++){
-     const left=j*step,mid=left+step/2,r=left+step;
+     const divisions=groups?.[dx<0?bays-1-j:j]||2,step=unit*divisions;
+     const left=cursor,mid=left+step/2,r=left+step;cursor=r;
      const arch=(p[0]+dx*mid<1759&&p[0]+dx*mid>1751)||(p[0]+dx*mid>1816&&p[0]+dx*mid<1823);
      for(let f=0;f<n;f++){
       const z=f*dh;
       patch(left+.43,r-.45,z+.28,z+dh-.22,coal);
-      for(let k=0;k<2;k++){
-       const u=left+1+k*step*.45;
-       patch(u,u+step*.29,z+.35,z+dh-.55,gun);
+      for(let k=0;k<divisions;k++){
+       const u=left+.49+k*unit;
+       patch(u,u+unit-.98,z+.35,z+dh-.55,nightPane(gun,Math.floor(p[0])*13+j*89+k*17+f*23));
        const key=(j*7+f*17+k*23+(p[0]|0))%37;
        if(key%4)line(at(u+.5,z+1.2,.48),at(u+.5,z+2.22,.48),cloth[key%7],2)
       }
@@ -106,7 +114,7 @@ function drawEast(g){
        }
        if(f===n-1){bar(h-.22,ash,3);bar(h,lip)}
       }
-      line(at(mid,z+.3,.91),at(mid,z+dh,.91),trim);
+      if(divisions===2)line(at(mid,z+.3,.91),at(mid,z+dh,.91),trim);
       patch(left-.51,left+.54,z+.86,z+2.7,coal,1.25);
       line(at(left-.32,z+2.48,.61),at(left+.4,z+2.48,.61),grey)
      }
@@ -123,20 +131,42 @@ function drawEast(g){
    if(cafe){
     rule(5.15,trim,0,2);rule(10.92,wall,0,3);
     if((S||E)&&L>=25){
-     const count=Math.round(L/8);
+     const shop=S?g.openings.south:g.openings.east,count=shop.bays;
+     const litSign=night?LIT_WHITE:white,strip=night?LIT_GREEN:rgb('479973');
      for(let j=0;j<count;j++){
       const a=L*j/count+.4,b=L*(j+1)/count-.42;
       patch(a,b,.18,4.6,coal);patch(a,b,6.14,10.47,gun);
-      patch(a,b,6.41,10.13,rgb('b3b895'));
+      patch(a,b,6.41,10.13,night?LIT_HALL:rgb('b3b895'));
+      if(night)patch(a,b,.42,2.89,j%2?LIT_SHOP:LIT_COOL);
       for(let u=a+1;u<b;u+=1.55){
        line(at(u,6.34),at(u,10.41),metal);
        line(at(u,.3),at(u,3),j%2?ash:shade);
        line(at(u-.45,9.53),at(u+.35,9.53),pale)
       }
-      patch(a,b,3.15,4.56,rgb('18362f'));
-      line(at(a,3.18),at(b,3.18),rgb('65c293'));
-      for(let u=a+1;u<b-1;u+=1.2)line(at(u,3.8),at(u+.55,4.2),white);
+      const center=(a+b)/2;
+      glow(...at(center,7.82,.35),17,9,49,29,5,11);
+      glow(...at(center,.2,3.5),23,11,35,43,22,.75);
       line(at(a,5.92),at(b,5.92),lip);
+     }
+     // One continuous navy fascia, green logo and illuminated underline.
+     const a=L*shop.signStart/count+.23,b=L*shop.signEnd/count-.21;
+     patch(a,b,3.03,4.96,night?LIT_NAVY:rgb('142d48'),.42);
+     line(at(a,3.09,.53),at(b,3.09,.53),strip);
+     const logo=a+(b-a)*.20;
+     disk(...at(logo,4.07,.56).slice(0,2),2,1,strip,4.1);
+     for(let k=0;k<6;k++){
+      const u=a+(b-a)*.34+1.44*k;
+      line(at(u,3.73,.57),at(u,4.42,.57),litSign);
+      line(at(u,4.07,.58),at(u+.52,4.22,.58),litSign)
+     }
+     for(let k=0;k<4;k++)glow(...at(a+(b-a)*(k+.5)/4,3.37,.8),12,5,7,62,45,5.3);
+     glow(...at((a+b)/2,.25,2.5),31,13,5,43,23,1.25);
+    }else if(E&&p[1]>-690&&L>5){
+     const count=g.openings.cornerWindows;
+     for(let j=0;j<count;j++){
+      const u=.8+(j+.5)*Math.min(8,L-.8)/count;
+      patch(u-.5,u+.5,7,9.8,glass);
+      line(at(u,7.08),at(u,9.68),bone)
      }
     }else if(L>5){
      for(let u=1.6;u<L;u+=3.1){patch(u-.61,u+.61,7,9.8,glass);patch(u-.7,u+.7,.65,3.7,gun)}
@@ -144,14 +174,18 @@ function drawEast(g){
     continue
    }
    if(role==='service'){
-    for(let u=1;u<L-3;u+=5.35)patch(u,u+4,2.32,4.03,coal);
+    const openings=N?g.openings.north.serviceWindows:Math.floor(L/5.35);
+    for(let j=0;j<openings;j++){const u=(j+.5)*L/openings;patch(u-2,u+2,2.32,4.03,coal)}
     rule(h-.5,trim);continue
    }
    if(role==='entry'&&N){
     patch(.85,L-.85,.5,h-.84,gun);
-    for(let j=0;j<11;j++)for(let k=0;k<5;k++){
-     const a=.93+(L-1.86)*j/11,z=.5+k*1.71;
-     patch(a,a+1.52,z,z+1.49,labBlue[Math.min(5,k+(j>1?1:0))],.24)
+    const [cols,rows]=g.openings.north.glazing,w=(L-1.86)/cols,v=(h-1.38)/rows;
+    for(let j=0;j<cols;j++)for(let k=0;k<rows;k++){
+     const a=.93+w*j,z=.5+v*k;
+     patch(a,a+w-.11,z,z+v-.1,labBlue[Math.min(5,Math.floor(k*.74)+(j>1?1:0))],.24);
+     line(at(a,z,.3),at(a,z+v,.3),gun);
+     if(j===0)line(at(a,z,.31),at(L-.93,z,.31),metal)
     }
     patch(6.5,L-6.5,.1,3.3,coal,.3);
     for(let u=6.5;u<L-6;u+=1.8)line(at(u,.3,.39),at(u,3.4,.39),trim);
@@ -171,7 +205,7 @@ function drawEast(g){
      for(let k=0;k<count;k++){
       const u=k*step;
       const tone=(Math.floor((u+p[0])/9)+j*7+Math.floor(k/4))%3;
-      patch(u+.06,u+step-.15,z+1.04,z+dh-.93,glassT[(lit?3:1)+tone]);
+      patch(u+.06,u+step-.15,z+1.04,z+dh-.93,nightPane(glassT[(lit?3:1)+tone],i*47+j*53+(k>>1)*13+base*10));
       line(at(u,z+.85),at(u,z+dh-.85),gun)
      }
      rule(z+dh-1.22,coal);
@@ -186,6 +220,23 @@ function drawEast(g){
     rule(h,lip);continue
    }
    if(L<2)continue;
+   if(lab&&N){
+    for(const [f,row] of g.openings.north.fins.entries()){
+     const z=base+dh*f,unit=L/(row.split('').reduce((w,t)=>w+(t==='W'?1:.59),0));
+     let a=0;
+     for(let k=0;k<row.length;k++){
+      const window=row[k]==='W',b=a+unit*(window?1:.59);
+      patch(a+.13,b-.13,z+.14,z+dh-.19,window?gun:rgb('603b2e'));
+      if(window){
+       patch(a+.22,b-.22,z+.35,z+dh-.88,nightPane(glassT[2+k%3],k*79+f*11));
+       line(at(a+.18,z+1.52),at(b-.18,z+1.52),slate)
+      }else for(let v=z+.5;v<z+dh;v+=.8)line(at(a+.2,v),at(b-.22,v),rgb('774b3b'));
+      line(at(a,z,.45),at(a,z+dh,.45),bone);a=b
+     }
+     rule(z+.12,bone)
+    }
+    continue
+   }
    const count=Math.max(1,Math.round(L/(lab?2.4:3.7))),pitch=L/count;
    for(let f=0;f<n;f++){
     const z=base+dh*f;

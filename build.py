@@ -35,8 +35,24 @@ from world.axis import compile_world
 def js(data):
     return json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
 data = compile_world(plan)
+# The survey export omits water IDs. Fail closed if its source ring changes.
+river = json.loads(read('world/river.json'))
+index, = [i for i,g in enumerate(plan['water'])
+          if g[0][0] == river['first'] and len(g[0]) == river['vertices']]
+data['river'] = dict(index=index, way=river['way'], drop=river['drop'])
 from world.profile import assign
 assign(data['units'],json.loads(read("world/facades.json")))
+openings = json.loads(read('world/openings.json'))
+assert set(openings) <= {u['id'] for u in data['units']}
+for unit in data['units']:
+    if unit['id'] in openings:
+        unit['openings'] = openings[unit['id']]
+    for key,rows in unit.get('openings',{}).get('edges',{}).items():
+        # ring / edge identifies a wall even when it is split into returns.
+        ring,edge=map(int,key.split('/'))
+        assert 0<=ring<len(unit['rings']) and 0<=edge<len(unit['rings'][ring])
+        assert len(rows)<=unit['design']['levels']
+        assert all(row is None or (row and set(row)<=set('W-DL')) for row in rows)
 renderer = read('world/renderer.js')
 for name in ('generic','library','south','canopy','details'):
     marker = '/* '+name.upper()+' */'
@@ -44,7 +60,7 @@ for name in ('generic','library','south','canopy','details'):
     renderer=renderer.replace(marker,read('world/'+('blocks' if name=='generic' else name)+'.js'))
 code='\n'.join(["'use strict';", 'const plan='+js(data)+';',
     'const LIBRARY_BLOCKS='+read('world/library.json')+';', read('world/terrain.js'),read('world/east.js'),
-    'const PLANTING='+read('world/planting.json')+';',read('world/trees.js'),read('world/light.js'),
+    'const PLANTING='+read('world/planting.json')+';',read('world/trees.js'),read('world/light.js'),read('world/night.js'),
     read('atlas/boulevard.js'),renderer,read('world/camera.js')])
 page=read('world/view.html').replace('/* SCRIPT */',code)
 (root/'dist').mkdir(exist_ok=True)

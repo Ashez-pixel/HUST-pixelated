@@ -3,18 +3,20 @@ const fs=require('node:fs'),sharp=require('sharp');
 const code=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('// BEGIN CAMERA')[0];
 const {worldData,project,render}=Function(code+';return {worldData,project,render}')();
 const scene=worldData();
-function frame(d,x,y,z,w,h,trees=true){
+function frame(d,x,y,z,w,h,trees=true,night=false){
  const [a,b]=project(x,y,z,d);
- const m=render(scene,d,trees,Math.round(a-w/2),Math.round(b-h/2),w,h);
- return sharp(Buffer.from(m.pixels.buffer),{raw:{width:w,height:h,channels:4}}).flatten({background:'#add1c2'})
+ const m=render(scene,d,trees,Math.round(a-w/2),Math.round(b-h/2),w,h,night);
+ return sharp(Buffer.from(m.pixels.buffer),{raw:{width:w,height:h,channels:4}}).flatten({background:night?'#111e32':'#add1c2'})
 }
 async function main(){
  const out='world/';
- const shot=async(name,d,x,y,z,w,h,scale)=>frame(d,x,y,z,w,h)
+ const shot=async(name,d,x,y,z,w,h,scale,night=false)=>frame(d,x,y,z,w,h,true,night)
   .resize({width:w*scale,kernel:'nearest'}).png().toFile(out+name+'.png');
  await shot('yunyuan',3,1745,-682,11,554,304,3);
  await shot('dorm5',0,1789,-684,11,332,207,4);
  await shot('canteen',3,1699,-702,6,345,219,4);
+ await shot('canteen-night',3,1699,-702,6,345,219,4,true);
+ await shot('river',3,1639,-337,0,430,253,3);
  await shot('wisco',2,1699,-80,11,268,186,5);
  await shot('computer',3,1567,-226,20,805,445,2);
  await shot('theatre',2,1600,-244,16,486,266,3);

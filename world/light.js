@@ -67,7 +67,7 @@ function illuminate(world,trees,pixels,depth,W,left,top,xa,xb,ya,yb){
   const z=depth[k]*.01,u=left+k%W,v=top+(k/W|0)+z*2.5;
   const x=xa*u+xb*v,y=ya*u+yb*v;
   const a=(x-SUN_X*z+1400)*SS,b=(y-SUN_Y*z+1900)*SS;
-  const i=(b|0)*SW+(a|0),h=z*1.5+2.1;
+  const i=(b|0)*SW+(a|0),h=Math.max(0,z*1.5+2.1);
   const occluded=(shadow[i]>h)+(shadow[i+1]>h)+(shadow[i+SW]>h)+(shadow[i+SW+1]>h);
   const f=Math.max(occluded*.25,(roots[i]+roots[i+1]+roots[i+SW]+roots[i+SW+1])*.06),noise=((Math.imul(u,131)^(Math.imul(v*4,1947)>>>3))&7)-3;
   const r=Math.min(255,Math.max(0,(c&255)*(1.022-.43*f)+noise+3*f))|0;

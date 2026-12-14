@@ -1,7 +1,18 @@
 // All views rasterise the same geometry. W,H and offsets describe a tile in
 // absolute A pixels. A change of zoom never selects different building art.
-function render(world,dir,vegetation,left,top,W,H){
- const north=dir===4,D=1,pixels=new Uint32Array(W*H),depth=new Uint16Array(W*H);
+function render(world,dir,vegetation,left,top,W,H,night=false){
+ const spots=[];
+ function glow(x,y,z,rx,ry,r,g,b,limit,point=false){
+  if(!night)return;
+  const [u,v]=proj(x,y,z);spots.push([u,v,rx,ry,r,g,b,limit*100,point])
+ }
+ function nightPane(color,key){
+  if(!night)return color;
+  let v=Math.imul(Math.floor(key)^0xa26d,0x45d9f3b)>>>0;
+  v=Math.imul(v^(v>>>16),0x45d9f3b)>>>0;
+  return v%11<3?(v%4===1?LIT_COOL:LIT_WARM):color
+ }
+ const north=dir===4,D=1,pixels=new Uint32Array(W*H),depth=new Int16Array(W*H);
  const {land,alt,ix,M,arena,units,forest,lamps,roads,walls}=world;
  const proj=(x,y,z=0)=>{
   let u=x,v=y;
@@ -73,7 +84,34 @@ function rect(x,y,w,d,c,z=0,edge){
  const full=roadPaint(false),fine=roadPaint(true);
  const sky=0,xa=[.25,-.25,-.25,.25,.5][dir],ya=[.25,.25,-.25,-.25,0][dir];
  const xb=[-.5,-.5,.5,.5,0][dir],yb=[.5,-.5,-.5,.5,.5][dir];
- function sample(x,y){
+ // Follow the viewing ray below grade only inside the channel opening.
+ // If it meets the bank before reaching the water, draw the retaining wall.
+ const blocks=colors('c8bc97 a49779 8f846c 796e5c 655e50 50564a 3d5145 30483e');
+ const stream=colors('366663 386b67 417572 518580 83aaa0 274e4d');
+ function channelPixel(x,y,k){
+  const drop=world.river.drop,max=drop*2.5;
+  let u=x,v=y,under=false;
+  if(!north)for(let i=1;i<=Math.ceil(max);i++){
+   const t=Math.min(i,max);
+   u=x-xb*t;v=y-yb*t;
+   const cell=ix(u,v);
+   if(land[cell]!==9){
+    if(world.river.deck.has(cell)&&t>2){under=true;continue}
+    depth[k]=-Math.round((t-.5)*40);
+    const row=Math.floor((i-1)/3);
+    const joint=(Math.floor(u+v*1.62)+row*2)%5===0;
+    const shade=i===1?0:Math.floor((i-1)*6/max)+(i%3===0||joint?2:1);
+    return blocks[Math.min(7,shade)]
+   }
+  }
+  depth[k]=-Math.round(drop*100);
+  if(under)return rgb('1c393c');
+  if(!north&&land[ix(u-xb*2,v-yb*2)]!==9)return stream[5];
+  const seed=Math.imul(Math.floor(u*.63),37901)^Math.imul(Math.floor(v*1.13),9037);
+  const h=Math.imul(seed^(seed>>>12),0x45d9f3b)>>>3;
+  return stream[(h&63)===0?4:(h&7)===1?3:(h>>>7)%3]
+ }
+ function sample(x,y,index){
   const a=Math.round(x),b=Math.round(y);
   if(a< -1370||a>2455||b< -1830||b>480)return sky;
   const k=ix(a,b),s=land[k];
@@ -95,13 +133,14 @@ function rect(x,y,w,d,c,z=0,edge){
    if((n&63)===0)return meadow[(n>>>7)%6];
    return s===2?meadow[5]:meadow[((a>>5)+(b>>5)+1024)%3]
   }
+  if(s===9)return channelPixel(x,y,index);
   if(s===4)return pool[(n&31)===0?4:(n>>>5)%3];
   if(s===5&&((a+b)%5===0))return concrete;
   return colorsByLand[s]
  }
  for(let j=0,k=0;j<H;j++){
   let x=xa*left+xb*(top+j),y=ya*left+yb*(top+j);
-  for(let i=0;i<W;i++,x+=xa,y+=ya)pixels[k++]=sample(x,y)
+  for(let i=0;i<W;i++,x+=xa,y+=ya,k++)pixels[k]=sample(x,y,k)
  }
  if(!north){
   const corners=[[left,top],[left+W,top],[left,top+H+360],[left+W,top+H+360]].map(([x,y])=>unproject(x,y,dir));
@@ -113,6 +152,15 @@ function rect(x,y,w,d,c,z=0,edge){
    if(u< -3||u>W+3||v< -16||v>H)continue;
    const c=sample(i,j);
    for(let a=-2;a<2;a++)for(let b=-1;b<=4;b++)put(u+a,v+b,z,c)
+  }
+ }
+ for(const {x,y,dx,dy,start,end,r} of world.river?.bridges||[]){
+  if(!visible(x+dx*start,y+dy*start,(end-start+10)*3))continue;
+  for(const side of [-1,1]){
+   const pt=(t,z)=>[x+t*dx-dy*side*(r+1.5),y+t*dy+dx*side*(r+1.5),z];
+   line(pt(start,.12),pt(end,.12),grey,2);
+   for(let i=start;i<=end;i+=3)line(pt(i,0),pt(i,1.16),slate);
+   line(pt(start,1.16),pt(end,1.16),ivory)
   }
  }
  for(const {x,y,a,b,w,len,r,dx,dy} of roads){
@@ -224,11 +272,17 @@ ellipse(0,178,22,9,ivory,.2);ellipse(0,178,21,8,darkGrass,.21);
   }
  }
  for(const [x,y,kind] of lamps){
-  if(!visible(x,y,10,150))continue;
+  if(!visible(x,y,night?39:10,150))continue;
   const h=kind?5.6:8,z=alt[ix(x,y)]||0;
   line([x,y,z],[x,y,z+h],slate);line([x+.38,y,z],[x+.38,y,z+h],ivory);
   if(kind){disk(x,y,2,2,ink,z+h);disk(x,y,1,1,white,z+h+.3)}
   else{line([x,y,z+h],[x+1.5,y,z+h+.6],slate);line([x+1.5,y,z+h+.45],[x+2.6,y,z+h+.45],white)}
+  if(night){
+   const u=x+(kind?0:2.15),t=z+h+(kind?.4:.56);
+   disk(u,y,1,1,LIT_LAMP,t);
+   glow(u,y,t,9,9,122,83,37,t+1,true);
+   glow(u,y,z,26,13,86,60,25,z+1.2)
+  }
  }
  for(const p of signalPoints){
   const [x,y]=fromGrid(p);
@@ -236,6 +290,7 @@ ellipse(0,178,22,9,ivory,.2);ellipse(0,178,21,8,darkGrass,.21);
   box(x-.5,y-.4,1,.8,5,2.5,grey,ink,slate);
   disk(x,y,1,1,rust,7.6)
  }
- if(!north)illuminate(world,vegetation,pixels,depth,W,left,top,xa,xb,ya,yb);
- return {W,H,pixels}
+ if(night)afterDark(pixels,depth,W,H,spots);
+ else if(!north)illuminate(world,vegetation,pixels,depth,W,left,top,xa,xb,ya,yb);
+ return {W,H,pixels,depth}
 }

@@ -1,0 +1,25 @@
+{
+  "H031": {
+    "south": [
+      {"segment":"west","repeats":[2,2,2],"observed":[true,true,true]},
+      {"segment":"westGate","repeats":[2,2,1],"observed":[true,true,true]},
+      {"segment":"eastGate","repeats":[1,2,2],"observed":[true,true,false]},
+      {"segment":"east","repeats":[2,2,2,2],"observed":[false,false,false,false]}
+    ],
+    "basis":"南立面从西向东。重复数是每组阳台可见的分隔数。西侧按照片上部校对，沿用至下层。栏杆后真实窗扇、东端和背面待核。"
+  },
+  "H066": {
+    "north": {
+      "fins":["LWWLLWWLLWWLLWWLLWWLLWWL","WLLWWLLWWLLWWLLWWLLWWLLW","LWWLLWWLLWWLLWWLLWWLLWWL"],
+      "glazing":[10,8],
+      "serviceWindows":3
+    },
+    "basis":"从低到高，W 为窗洞、L 为窄百叶。北侧最上排可辨六对窗洞，下一排错位，最下排被裙房遮挡处沿用交替规律。玻璃门厅分格独立计算，底部受入口打断。"
+  },
+  "H029": {
+    "cornerWindows":3,
+    "south":{"bays":4,"signStart":2,"signEnd":4},
+    "east":{"bays":4,"signStart":0,"signEnd":2},
+    "basis":"东南转角三扇窄窗，南侧圆窗、东侧菱形窗。二层开敞段、背后玻璃细分和店招宽度暂估。"
+  }
+}
