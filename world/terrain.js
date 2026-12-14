@@ -107,7 +107,7 @@ function worldData(){
   const x=(l+r)/2,y=(b+t)/2,{style,levels,kind}=u.design;
   const step=({arena:5.4,pool:5.5,food:4.7,hall:5.6,dorm:3.25,home:3.25,utility:3,lab:4.6,museum:4.65})[kind]||3.65;
   polygon(u.rings,mask,1);
-  const parts=u.west?westMasses(u):eastMasses(u);
+  const parts=u.graduate?graduateMasses(u):u.west?westMasses(u):eastMasses(u);
   return {...u,x,y,l,r,t,b,levels,style,step,z:alt[ix(x,y)],parts,
           height:parts?Math.max(...parts.map(p=>p.top)):levels*step+1}
  });
@@ -187,6 +187,6 @@ function worldData(){
   const [x,y]=westPoint(5+d*48.8,-45+j*9.4);
   trimmed.push({x,y,z:0,type:'garden',h:5.7+j%3,r:2.45+j%5*.16,dx:0,dy:0})
  }
- return {river,units,forest:applySurvey(trimmed,PLANTING,alt,ix),lamps,arena,roads,walls,ix,M,land,alt}
+ return {river,units,forest:applySurvey(graduateGardens(units,trimmed),PLANTING,alt,ix),lamps,arena,roads,walls,ix,M,land,alt}
 }
 const U=2944,V=1962;

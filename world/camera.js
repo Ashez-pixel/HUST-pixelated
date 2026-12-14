@@ -14,6 +14,7 @@ function boot(){
  $('night').onclick=e=>{timed=!!e?.shiftKey;lighting(timed?wuhanNight():!night)};
  window.setInterval?.(()=>{if(timed)lighting(wuhanNight())},60000);
  const places={
+  phd:[-803,-593,728,376,'新博士生公寓','西侧 A 栋 · 东侧 B 栋 · 按实拍试绘'],
   west:[-779,-439,868,473,'西区食堂与宿舍','校方图试绘 · 窗数待实拍'],
   track:[-710,-253,938,526,'西操场','沿西区路网布置 · 球场尺寸估绘'],
   labs:[-711,-31,843,464,'清洁能源与电气楼','校方图下缘不全 · 高度待核'],
@@ -47,7 +48,7 @@ function boot(){
    cx=(box[0]+box[2])/2;cy=(box[1]+box[3])/2;zoom=fitScale;notice()
   }else{
    const [x,y,a,b,name,sub]=places[id];
-   [cx,cy]=project(x,y,id==='hill'?70:id==='gate'||id==='river'?0:9,dir);
+   [cx,cy]=project(x,y,id==='phd'?18:id==='hill'?70:id==='gate'||id==='river'?0:9,dir);
    zoom=Math.min(3,Math.max(.15,(w-24)/a),Math.max(.18,(h-(w<=940?200:134))/b));
    if(id==='hill')zoom=Math.max(zoom,fitScale);
    if(id==='lib'&&dir===4)zoom=Math.min(zoom*1.16,(h-132)/508);
@@ -87,6 +88,10 @@ function boot(){
   W1228689191:[3,'计算机与人工智能大楼','双翼与连桥 · 部分朝向暂定'],
   H066:[2,'WISCO联合实验室','北面 · 裙房与上部退距暂估']
  };
+ for(const u of model.units)if(u.graduate){
+  const a=u.graduate.letter==='A';
+  walk[u.id]=[a?3:0,u.name,(a?'转角阳台与玻璃门厅':'棕框凸窗与窗下百叶')+' · 暂绘 '+u.levels+' 层 · 窗数待核']
+ }
  function select(u,fromSearch=false){
   if(u.west&&fromSearch&&dir!==3)orient(3);
   if(walk[u.id]&&fromSearch&&dir!==walk[u.id][0])orient(walk[u.id][0]);
@@ -105,7 +110,8 @@ function boot(){
  }
  function find(open){
   const s=$('query').value.trim().toUpperCase(),list=$('results');
-  const term=s.replace(/\s/g,'').replace('韵苑5栋','韵苑五栋').replace('韵苑食堂','韵苑学生食堂');
+  const term=s.replace(/\s/g,'').replace('韵苑5栋','韵苑五栋').replace('韵苑食堂','韵苑学生食堂')
+   .replace(/^新?博(?:士生?)?(?:公寓)?([AB])(?:栋|座|楼)?$/,'新博士生公寓$1栋');
   const found=model.units.filter(u=>u.name.toUpperCase().replace(/\s/g,'').includes(term)||u.west?.alias?.includes(term)||u.id.includes(term)).sort((a,b)=>Number(b.name===s||b.id===s)-Number(a.name===s||a.id===s));
   if(!open&&s&&found.length){select(found[0],true);$('query').blur();return}
   list.replaceChildren();list.hidden=!s;
@@ -294,7 +300,7 @@ function boot(){
  resize();
  const target=hash.replace(/-(night|day)$/,'');
  const start=model.units.find(u=>u.id===target&&(walk[u.id]||u.west));
- if(['west','track','labs','river'].includes(target))orient(3);
+ if(['phd','west','track','labs','river'].includes(target))orient(3);
  if(start)select(start,true);else go(places[target]?target:target==='all'?'all':'lib')
 }
 requestAnimationFrame(boot);

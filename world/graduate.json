@@ -1,0 +1,12 @@
+{
+  "H008": {
+    "letter": "A", "way": 1487063536, "levels": 13, "height": 42.6,
+    "balconyEdge": 1, "lobbyEdge": 4,
+    "bays": [10,4,5,5,7,13,7,4,4,14,13,14]
+  },
+  "W1487063537": {
+    "letter": "B", "way": 1487063537, "levels": 13, "height": 42.6,
+    "bayEdge": 9, "bayFloor": 6, "endEdge": 7,
+    "bays": [9,4,4,5,7,13,9,6,6,13,13,14]
+  }
+}

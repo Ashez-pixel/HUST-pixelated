@@ -43,8 +43,15 @@ data['river'] = dict(index=index, way=river['way'], drop=river['drop'])
 # Official campus art gives useful floor and massing cues, not verified
 # window schedules. Keep those estimates separate from survey overrides.
 west = json.loads(read('world/west.json'))
-assert set(west) <= {u['id'] for u in data['units']}
+graduate = json.loads(read('world/graduate.json'))
+assert set(west).isdisjoint(graduate)
+assert set(west) | set(graduate) <= {u['id'] for u in data['units']}
 for unit in data['units']:
+    if unit['id'] in graduate:
+        record=graduate[unit['id']]
+        assert record['way']==unit['way'] and len(record['bays'])==len(unit['rings'][0])
+        unit['graduate']=record
+        unit['name']='新博士生公寓'+record['letter']+'栋'
     if unit['id'] in west:
         record=west[unit['id']]
         unit['west']=record
@@ -54,6 +61,8 @@ assign(data['units'],json.loads(read("world/facades.json")))
 openings = json.loads(read('world/openings.json'))
 assert set(openings) <= {u['id'] for u in data['units']}
 for unit in data['units']:
+    if 'graduate' in unit:
+        unit['design']['levels']=unit['graduate']['levels']
     if 'west' in unit:
         unit['design']['levels']=unit['west']['n']
     if unit['id'] in openings:
@@ -65,12 +74,12 @@ for unit in data['units']:
         assert len(rows)<=unit['design']['levels']
         assert all(row is None or (row and set(row)<=set('W-DL')) for row in rows)
 renderer = read('world/renderer.js')
-for name in ('generic','library','south','canopy','details','west','west-field'):
+for name in ('generic','library','south','canopy','details','graduate','west','west-field'):
     marker = '/* '+name.upper()+' */'
     assert renderer.count(marker)==1
     renderer=renderer.replace(marker,read('world/'+('blocks' if name=='generic' else name)+'.js'))
 code='\n'.join(["'use strict';", 'const plan='+js(data)+';',
-    'const LIBRARY_BLOCKS='+read('world/library.json')+';', read('world/terrain.js'),read('world/east.js'),read('world/west-masses.js'),
+    'const LIBRARY_BLOCKS='+read('world/library.json')+';', read('world/terrain.js'),read('world/east.js'),read('world/west-masses.js'),read('world/graduate-masses.js'),
     'const PLANTING='+read('world/planting.json')+';',read('world/trees.js'),read('world/light.js'),read('world/night.js'),
     read('atlas/boulevard.js'),renderer,read('world/camera.js')])
 page=read('world/view.html').replace('/* SCRIPT */',code)

@@ -13,6 +13,11 @@ async function main(){
  const shot=async(name,d,x,y,z,w,h,scale,night=false)=>frame(d,x,y,z,w,h,true,night)
   .resize({width:w*scale,kernel:'nearest'}).png().toFile(out+name+'.png');
  if(!process.argv.includes('--east')){
+  await shot('graduate',3,-803,-593,17,726,364,2);
+  await shot('graduate-a',3,-862,-575,27,344,269,3);
+  await shot('graduate-b',0,-753,-612,25,382,292,3);
+  await shot('graduate-night',3,-803,-593,17,726,364,2,true);
+  if(process.argv.includes('--phd'))return;
   await shot('west-dining',3,-779,-439,11,868,473,2);
   await shot('west-labs',3,-715,-57,14,966,460,2);
   await shot('west-field',3,-735,-238,7,1190,680,1);
