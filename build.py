@@ -57,6 +57,7 @@ for unit in data['units']:
         unit['west']=record
         if record.get('name') and not unit['name']: unit['name']=record['name']
 from world.profile import assign
+from world.symmetry import mirror_rows
 assign(data['units'],json.loads(read("world/facades.json")))
 openings = json.loads(read('world/openings.json'))
 assert set(openings) <= {u['id'] for u in data['units']}
@@ -67,6 +68,18 @@ for unit in data['units']:
         unit['design']['levels']=unit['west']['n']
     if unit['id'] in openings:
         unit['openings'] = openings[unit['id']]
+        for face,layout in unit['openings'].items():
+            if isinstance(layout,dict) and 'mirror' in layout:
+                unit['openings'][face]=[{'rows':r} for r in mirror_rows(layout['mirror'])]
+    if unit['id']=='W103495739':
+        spec = unit['west']
+        assert len(unit['rings'][0])==4 and unit['design']['edge']==1 and unit['design']['front']=='S'
+        wing=spec['wing']
+        assert 0 < wing['fraction'] < .5 and 0 < wing['levels'] < spec['n']
+        segments=unit['openings']['south']
+        assert len(segments)==3
+        for segment,n in zip(segments,[wing['levels'],spec['n'],wing['levels']]):
+            assert len(segment['rows'])==n and all(r and set(r)<=set('wv-') for r in segment['rows'])
     for key,rows in unit.get('openings',{}).get('edges',{}).items():
         # ring / edge identifies a wall even when it is split into returns.
         ring,edge=map(int,key.split('/'))

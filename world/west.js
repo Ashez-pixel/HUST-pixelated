@@ -43,7 +43,8 @@ function drawWest(g){
    const brick=role==='brick'||role==='service';
    const wall=end&&sun&&!brick?(dorm?rgb('c3ad8e'):rgb('c2c2b6')):brick?(sun?wBrick:wRed):dorm?(sun?rgb('d9c59e'):rgb('a18f78')):sun?wLime:wShade;
    const sill=sun?wIvory:wCool;
-   panel(0,L,base,top,wall,0);stripe(top-.54,wShade);stripe(base+.45,wSmoke);
+   const paint=part.section===undefined?wall:sun?rgb('d8c08b'):rgb('aa9976');
+   panel(0,L,base,top,paint,0);stripe(top-.54,wShade);stripe(base+.45,wSmoke);
    if(role==='hut'||L<2.4)continue;
    if(role==='stair'){
     panel(L*.28,L*.72,base+.4,top-1.2,wSmoke);
@@ -53,6 +54,15 @@ function drawWest(g){
     }
     line(at(L*.51,base+.6,.3),at(L*.51,top-.8,.3),wCool);
     continue
+   }
+   if(part.section!==undefined){
+    const j=part.section;
+    if(i===1){
+     westSixSouth(g.openings.south[j].rows,at,panel,L,top,g.design.seed+200*j,j);
+     continue
+    }
+    // The short faces between sections are internal below the wing eaves.
+    if((i===0&&j!==0)||(i===2&&j!==2))continue
    }
    const rows=part===g.parts[0]?g.openings?.edges?.['0/'+i]:null;
    for(let k=0;k<n;k++){
@@ -135,9 +145,10 @@ function drawWest(g){
    line([...p,top+.28],[...q,top+.28],wIvory)
   }
   if(slope){
-   if(g.id==='W103495739'){
-    for(const [a,b,r] of [[-62,-35,2.8],[-35,25,4.55],[25,52,2.8]])
-     westHip([[a,-115],[b,-115],[b,-138],[a,-138]].map(v=>westPoint(...v)),top+.36,r,role)
+   if(part.section!==undefined){
+    const [nw,sw,se,ne]=ring;
+    if(part.section===1)westSixRidge(sw,se,ne,nw,top+.36);
+    else westHip([sw,se,ne,nw],top+.36,2.9,role)
    }else if(role==='tile'||role==='brick'){
     const [x,y,w,d]=role==='tile'?[-185,56,48,12]:[-193,94,46,16];
     westHip([[x,y+d],[x+w,y+d],[x+w,y],[x,y]].map(v=>westPoint(...v)),top+.36,2.8,role==='brick'?'blue':'tile')
@@ -157,4 +168,68 @@ function drawWest(g){
  if(g.id==='H025'){grille(3,-199,18,14,cfg.h+4.7,3.6,2.25);grille(18,-184,9,11,cfg.h+1.3,1.1,1.8)}
  if(g.id==='H064')grille(-164,212,37,6,cfg.h+3.1,3.7,2.05);
  if(g.id==='H036')grille(-133,-177,6,13,cfg.h+3.1,1.1,2)
+}
+
+// West 6, south elevation. Each character is one provisional opening group.
+// Night keys use physical section / floor / column, never the camera direction.
+function westSixSouth(rows,at,panel,L,top,seed,section){
+ const [paint,plinth,base,lintel,frame,shadow,pipe,fan]=
+  colors('e9d7a1 d4c391 a59271 f2e7cb 939991 393e41 d8d6c8 777b74');
+ const panes=colors('3c5055 475759 546668 364851 58615c 556870');
+ const dh=top/rows.length;
+ const horizontal=(a,b,z,c,d=.32)=>line(at(a,z,d),at(b,z,d),c);
+ panel(0,L,0,top,paint,.09);
+ panel(0,L,0,dh,plinth,.11);
+ panel(0,L,0,.54,base,.13);
+ horizontal(0,L,dh,base);horizontal(0,L,dh+.3,lintel);
+ for(const [k,row] of rows.entries()){
+  const pitch=(L-.68)/row.length;
+  for(let j=0;j<row.length;j++){
+   const m=.34+(j+.5)*pitch,z=k*dh,lo=z+.91,hi=z+dh-.75;
+   if(row[j]==='-')continue;
+   if(row[j]==='v'){
+    for(const dx of [-.85,0,.85])panel(m+dx-.24,m+dx+.24,z+1.19,z+2.02,shadow,.28);
+    continue
+   }
+   const key=seed+k*31+j*7,a=m-1.02,b=m+1.02;
+   panel(a-.13,b+.13,lo-.1,hi+.14,frame,.15);
+   panel(a,b,lo,hi,nightPane(panes[(key+k*j)%panes.length],key),.23);
+   horizontal(a,b,hi,shadow);
+   horizontal(a,b,hi-.49,frame,.34);
+   line(at(m,lo,.34),at(m,hi-.51,.34),frame);
+   horizontal(a-.15,b+.15,lo-.09,lintel,.41);
+   // Small wall units are visible at intervals, clear of the lower plinth.
+   const mirrored=section===0||(section===1&&j<(row.length-1)/2);
+   const slot=mirrored?row.length-1-j:j;
+   if(k>0&&slot%3===1&&!(section===1&&j*2===row.length-1)){
+    const x=mirrored?b+.34:a-1.22;
+    panel(x,x+.88,lo-.02,lo+.72,pipe,.56);
+    horizontal(x,x+.88,lo-.07,base,.58);
+    line(at(x+.35,lo+.33,.67),at(x+.53,lo+.33,.67),fan)
+   }
+  }
+ }
+ for(const t of [1/rows[0].length,1-1/rows[0].length]){
+  const x=.34+t*(L-.68);
+  line(at(x,.2,.44),at(x,top,.44),pipe)
+ }
+ panel(0,L,top-.48,top,wShade,.63);
+ horizontal(0,L,top,wIvory,.72)
+}
+// The raised central roof ends in a small exposed ochre gable above each wing.
+function westSixRidge(sw,se,ne,nw,h){
+ const mix=(a,b,t,z)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,z];
+ const [a,b,c,d]=[sw,se,ne,nw].map(p=>[...p,h]);
+ const u=mix(a,d,.5,h+3.85),v=mix(b,c,.5,h+3.85);
+ face([a,b,v,u],rgb('727b87'));face([d,c,v,u],rgb('515764'));
+ if(!north){
+  const [l,r,p]=west?[a,d,u]:[b,c,v];
+  face([l,r,p],west?rgb('b29f75'):rgb('ddbb73'));
+  line(l,p,wSmoke,2);line(r,p,wSmoke,2)
+ }
+ for(let j=1;j<33;j++){
+  const t=j/33;
+  line(mix(a,b,t,h+.04),mix(u,v,t,h+3.89),rgb('66717e'))
+ }
+ line(a,b,wIvory);line(c,d,wShade);line(u,v,wSmoke,2);line(u,v,wCool)
 }

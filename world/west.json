@@ -9,7 +9,7 @@
  "W105246712":{"alias":"西二学生宿舍","kind":"gable","n":6,"h":19.5,"pitch":3.75,"feature":"灰坡顶、偏置楼梯间"},
  "H143":{"alias":"西三学生宿舍","kind":"gable","n":6,"h":19.5,"pitch":3.7,"feature":"灰坡顶、北面两道凸出楼梯间"},
  "H123":{"alias":"西四学生宿舍","kind":"balcony","n":6,"h":19.8,"pitch":4.6,"feature":"三段错位平屋面、凹阳台"},
- "W103495739":{"alias":"西六学生宿舍","kind":"gable","n":4,"h":13.8,"pitch":3.75,"feature":"三段灰坡顶、中段升高、两侧跌落"},
+ "W103495739":{"alias":"西六学生宿舍","kind":"gable","n":4,"h":13.8,"pitch":4.2,"wing":{"fraction":0.255,"levels":3},"feature":"南墙实拍试绘 · 两翼暂绘 3 层，中段 4 层"},
  "H584":{"kind":"sand","n":5,"h":16.5,"pitch":3.65,"feature":"宿舍浅色屋面及北侧凸出段"},
  "H658":{"alias":"西八教学楼","kind":"blue","n":3,"h":10.8,"pitch":4.1,"feature":"红棉路口浅蓝色屋面"},
  "H421":{"kind":"stone","n":3,"h":11.4,"pitch":3.8,"feature":"转折的低层浅色实验楼"},

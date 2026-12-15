@@ -102,6 +102,9 @@ function boot(){
   const span=u.r-u.l+u.b-u.t;
   zoom=Math.max(fitScale,Math.min(walk[u.id]?4:3,(innerWidth-32)/(2*span+64),
     Math.max(90,innerHeight-(innerWidth<=940?225:144))/(span+u.height*2.5+52)));
+  if(u.west?.wing){
+   notice(u.name,u.id+' · '+u.west.feature+' · 窗数待核');request();return
+  }
   if(u.west){
    notice(u.name,u.id+' · '+u.west.feature+' · '+u.levels+' 层'+(u.west.partial?'暂估':'参考图估绘')+' · 窗数待拍');request();return
   }
@@ -110,7 +113,7 @@ function boot(){
  }
  function find(open){
   const s=$('query').value.trim().toUpperCase(),list=$('results');
-  const term=s.replace(/\s/g,'').replace('韵苑5栋','韵苑五栋').replace('韵苑食堂','韵苑学生食堂')
+  const term=s.replace(/\s/g,'').replace('西6舍','西六舍').replace('韵苑5栋','韵苑五栋').replace('韵苑食堂','韵苑学生食堂')
    .replace(/^新?博(?:士生?)?(?:公寓)?([AB])(?:栋|座|楼)?$/,'新博士生公寓$1栋');
   const found=model.units.filter(u=>u.name.toUpperCase().replace(/\s/g,'').includes(term)||u.west?.alias?.includes(term)||u.id.includes(term)).sort((a,b)=>Number(b.name===s||b.id===s)-Number(a.name===s||a.id===s));
   if(!open&&s&&found.length){select(found[0],true);$('query').blur();return}

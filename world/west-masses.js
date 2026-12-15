@@ -12,6 +12,17 @@ function westMasses(u){
  const hut=(x,y,w,d,r=3.3)=>block('hut',x,y,w,d,h,h+r);
  const stair=(x,y,w,d,r=3.3)=>block('stair',x,y,w,d,0,h+r,n);
  switch(u.id){
+  case 'W103495739': {
+   // Split both long edges at the same fractions, retaining all OSM corners.
+   const [nw,sw,se,ne]=u.rings[0];
+   const split=(a,b,t)=>t===0?a:t===1?b:a.map((v,i)=>v+(b[i]-v)*t);
+   const {fraction,levels:low}=u.west.wing;
+   const cuts=[0,fraction,1-fraction,1].map(t=>[split(nw,ne,t),split(sw,se,t)]);
+   return [low,n,low].map((levels,j)=>({
+    role:kind,ring:[...cuts[j],cuts[j+1][1],cuts[j+1][0]],
+    levels,base:0,top:h*levels/n,section:j
+   }))
+  }
   case 'H025':
    stair(-43,-162,8,4,4.5);stair(-10,-162,8,4,4.5);
    hut(4,-199,16,11,4.6);hut(18,-184,8,11,1.25);break;

@@ -1,4 +1,15 @@
 {
+  "W103495739": {
+    "south": {
+      "mirror": {
+        "axis":"wwww",
+        "right":["wwwwww","wwwwwv","wwwwwv","wwwwww"],
+        "wings":[["wwwwwww","wwwwwww","wwwwwww"]],
+        "exceptions":[]
+      }
+    },
+    "basis":"拍摄者确认左右对称。西操东侧路上望向南墙，以中轴和东半边生成西半边。行自下而上，列从中轴向东。w 为估绘窗位，v 为成组小开口。东翼上两排约七列，中段东端可辨小开口。首层和遮挡处尚未逐窗核实。"
+  },
   "H031": {
     "south": [
       {"segment":"west","repeats":[2,2,2],"observed":[true,true,true]},
