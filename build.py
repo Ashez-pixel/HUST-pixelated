@@ -54,6 +54,13 @@ for unit in data['units']:
         unit['name']='新博士生公寓'+record['letter']+'栋'
     if unit['id'] in west:
         record=west[unit['id']]
+        if record['kind']=='tiledDorm':
+            ring=unit['rings'][0]
+            edge=record['edge']
+            assert len(ring)==4 and ring[edge][0]<ring[(edge+1)%4][0]
+            assert ring[edge][1]>ring[(edge-1)%4][1] and record['bays']>0
+        if record['kind']=='flatDorm':
+            assert len(record['bays'])==len(unit['rings'][0])
         unit['west']=record
         if record.get('name') and not unit['name']: unit['name']=record['name']
 from world.profile import assign
@@ -87,7 +94,7 @@ for unit in data['units']:
         assert len(rows)<=unit['design']['levels']
         assert all(row is None or (row and set(row)<=set('W-DL')) for row in rows)
 renderer = read('world/renderer.js')
-for name in ('generic','library','south','canopy','details','graduate','west','west-field'):
+for name in ('generic','library','south','canopy','details','graduate','west','west-dorms','west-field'):
     marker = '/* '+name.upper()+' */'
     assert renderer.count(marker)==1
     renderer=renderer.replace(marker,read('world/'+('blocks' if name=='generic' else name)+'.js'))

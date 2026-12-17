@@ -109,7 +109,7 @@ function worldData(){
   polygon(u.rings,mask,1);
   const parts=u.graduate?graduateMasses(u):u.west?westMasses(u):eastMasses(u);
   return {...u,x,y,l,r,t,b,levels,style,step,z:alt[ix(x,y)],parts,
-          height:parts?Math.max(...parts.map(p=>p.top)):levels*step+1}
+          height:parts?Math.max(...parts.map(p=>p.ridge?.[0][2]??p.top)):levels*step+1}
  });
  patch(-285,-370,127,151,mask,1);
  patch(-280,-214,45,9,mask,1);

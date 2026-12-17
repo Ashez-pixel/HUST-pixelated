@@ -11,6 +11,25 @@ function westMasses(u){
  }
  const hut=(x,y,w,d,r=3.3)=>block('hut',x,y,w,d,h,h+r);
  const stair=(x,y,w,d,r=3.3)=>block('stair',x,y,w,d,0,h+r,n);
+ if(kind==='tiledDorm'){
+  const {at,L,D}=dormFrame(u);
+  parts[0].ridge=[at(5,D/2,h+3.95),at(L-5,D/2,h+3.95)];
+  for(const f of u.west.baths){
+   const x=f*L,w=8.4,d=8.2,top=h-.28;
+   const ring=[[x-w/2,.16],[x+w/2,.16],[x+w/2,-d],[x-w/2,-d]].map(p=>at(...p).slice(0,2));
+   const panels=Array.from({length:u.west.collectors},(_,j)=>{
+    // Orient the three racks by geographic south, independent of the
+    // slight building rotation. C and S invert the source map rotation.
+    const [cx,cy]=at(x,-d/2);
+    const y=(j-(u.west.collectors-1)/2)*2.28;
+    const mount=(a,b,h)=>[cx+C*a+S*b,cy-S*a+C*b,h];
+    return [mount(-3.36,y-.78,top+1.66),mount(3.36,y-.78,top+1.66),
+            mount(3.36,y+.78,top+.42),mount(-3.36,y+.78,top+.42)]
+   });
+   parts.push({role:'washroom',ring,base:0,top,levels:n,panels})
+  }
+  return parts
+ }
  switch(u.id){
   case 'W103495739': {
    // Split both long edges at the same fractions, retaining all OSM corners.
@@ -34,9 +53,7 @@ function westMasses(u){
   case 'H111':hut(75,-138,9,12,4.7);hut(92,-178,14,7,2);break;
   case 'H285':hut(49,-198,16,9,2.5);break;
   case 'H323':hut(84,-252,18,4,1.8);break;
-  case 'H130':stair(22,-245,8,7,2.5);stair(59,-245,8,7,2.5);break;
-  case 'W105246712':stair(20,-294,9,7,2.6);stair(58,-295,9,7,2.6);break;
-  case 'H143':stair(-49,-244,8,7,2.5);stair(-19,-244,8,7,2.5);break;
+
   case 'H123':hut(-67,-297,11,10);hut(-27,-298,11,10);break;
   case 'H584':hut(-114,-294,7,8);break;
   case 'H299':hut(-158,95,4,5);break;
@@ -49,4 +66,18 @@ function westMasses(u){
   case 'H116':hut(66,159,35,6,3.2);break;
  }
  return parts
+}
+
+// Align the ridge to each original OSM footprint. Local x points along
+// the eastward long wall and y runs from the north eaves to the south.
+function dormFrame(g){
+ const p=g.rings[0],i=g.west.edge;
+ const [sw,se,ne,nw]=[0,1,2,3].map(k=>p[(i+k)%4]);
+ const L=Math.hypot(se[0]-sw[0],se[1]-sw[1]),D=Math.hypot(sw[0]-nw[0],sw[1]-nw[1]);
+ function at(x,y,z=0){
+  const t=x/L,s=y/D;
+  const coord=k=>(nw[k]*(1-t)+ne[k]*t)*(1-s)+(sw[k]*(1-t)+se[k]*t)*s;
+  return [coord(0),coord(1),z]
+ }
+ return {at,L,D}
 }

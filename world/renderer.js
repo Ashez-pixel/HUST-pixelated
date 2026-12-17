@@ -234,6 +234,7 @@ function roof(x,y,w,d,z,rise,green=false){
  /* DETAILS */
  /* GRADUATE */
  /* WEST */
+ /* WEST-DORMS */
  for(const unit of units){
   if(unit.id==='H004'||unit.id==='W104635023'||unit.id==='H012')continue;
   if(!visible(unit.x,unit.y,unit.r-unit.l+unit.b-unit.t+105,unit.height+unit.z+12))continue;

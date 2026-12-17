@@ -24,6 +24,7 @@ function westHip(ring,z,rise,material){
 }
 function drawWest(g){
  const cfg=g.west;
+ if(cfg.kind==='tiledDorm'||cfg.kind==='flatDorm')return drawWestDorm(g);
  for(const part of g.parts){
   const {role,ring,top,base,levels:n}=part,dh=(top-base)/(n||1);
   const slope=['gable','blue','tile','brick'].includes(role);

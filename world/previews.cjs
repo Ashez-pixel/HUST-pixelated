@@ -18,6 +18,11 @@ async function main(){
   await shot('graduate-b',0,-753,-612,25,382,292,3);
   await shot('graduate-night',3,-803,-593,17,726,364,2,true);
   if(process.argv.includes('--phd'))return;
+  await shot('west-dorms',3,-772,-503,7,545,272,2);
+  await shot('west-one',1,-725,-492,7,236,131,4);
+  await shot('west-one-night',1,-725,-492,7,236,131,4,true);
+  await frame(0,-740,-535,7,225,166,false).resize({width:900,kernel:'nearest'}).png().toFile(out+'west-two.png');
+  await frame(3,-817,-511,7,269,148,false).resize({width:1076,kernel:'nearest'}).png().toFile(out+'west-four.png');
   await shot('west-six',3,-747,-374,7,390,180,3);
   await frame(3,-747,-374,7,390,180,false).resize({width:1170,kernel:'nearest'}).png().toFile(out+'west-six-south.png');
   await shot('west-dining',3,-779,-439,11,868,473,2);

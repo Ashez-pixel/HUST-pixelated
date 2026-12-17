@@ -37,7 +37,20 @@ function sunshine(world,withTrees){
  }
  for(const g of world.units){
   if(['H004','W104635023','W103495743'].includes(g.id))continue;
-  if(g.parts)for(const v of g.parts)roofShadow([v.ring],g.z+v.base,v.top-v.base);
+  if(g.parts)for(const v of g.parts){
+   roofShadow([v.ring],g.z+v.base,v.top-v.base);
+   if(v.ridge){
+    const {at,L,D}=dormFrame(g),rise=v.ridge[0][2]-v.top;
+    // Sample successive roof contours between the eaves and the ridge.
+    for(let i=0;i<8;i++){
+     const t=i/8,x=-1.05+6.05*t,y=-1.14+(D/2+1.14)*t;
+     const r=[at(x,y),at(L-x,y),at(L-x,D-y),at(x,D-y)];
+     roofShadow([r],g.z+v.top,.28+(rise-.28)*(.7*t+.3*t*t))
+    }
+   }
+   if(v.panels)for(const [a,b] of v.panels)
+    for(let j=0;j<=12;j++)stamp(a[0]+(b[0]-a[0])*j/12,a[1]+(b[1]-a[1])*j/12,g.z+a[2])
+  }
   else roofShadow(g.rings,g.z,g.height)
  }
  for(const [u,v,a,b,n,style] of LIBRARY_BLOCKS){

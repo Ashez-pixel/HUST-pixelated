@@ -93,7 +93,7 @@ function boot(){
   walk[u.id]=[a?3:0,u.name,(a?'转角阳台与玻璃门厅':'棕框凸窗与窗下百叶')+' · 暂绘 '+u.levels+' 层 · 窗数待核']
  }
  function select(u,fromSearch=false){
-  if(u.west&&fromSearch&&dir!==3)orient(3);
+  if(u.west&&fromSearch&&dir!==(u.west.view??3))orient(u.west.view??3);
   if(walk[u.id]&&fromSearch&&dir!==walk[u.id][0])orient(walk[u.id][0]);
   if(u.id==='H004'||u.id==='W104635023')return go('lib');
   if(u.id==='H012')return go('south');
@@ -102,6 +102,9 @@ function boot(){
   const span=u.r-u.l+u.b-u.t;
   zoom=Math.max(fitScale,Math.min(walk[u.id]?4:3,(innerWidth-32)/(2*span+64),
     Math.max(90,innerHeight-(innerWidth<=940?225:144))/(span+u.height*2.5+52)));
+  if(u.west?.view!==undefined){
+   notice(u.name,u.id+' · '+u.levels+' 层 · '+u.west.feature+' · 窗数待核');request();return
+  }
   if(u.west?.wing){
    notice(u.name,u.id+' · '+u.west.feature+' · 窗数待核');request();return
   }
@@ -113,7 +116,7 @@ function boot(){
  }
  function find(open){
   const s=$('query').value.trim().toUpperCase(),list=$('results');
-  const term=s.replace(/\s/g,'').replace('西6舍','西六舍').replace('韵苑5栋','韵苑五栋').replace('韵苑食堂','韵苑学生食堂')
+  const term=s.replace(/\s/g,'').replace(/西([12346])舍/g,(_,d)=>'西'+'零一二三四五六'[d]+'舍').replace('韵苑5栋','韵苑五栋').replace('韵苑食堂','韵苑学生食堂')
    .replace(/^新?博(?:士生?)?(?:公寓)?([AB])(?:栋|座|楼)?$/,'新博士生公寓$1栋');
   const found=model.units.filter(u=>u.name.toUpperCase().replace(/\s/g,'').includes(term)||u.west?.alias?.includes(term)||u.id.includes(term)).sort((a,b)=>Number(b.name===s||b.id===s)-Number(a.name===s||a.id===s));
   if(!open&&s&&found.length){select(found[0],true);$('query').blur();return}

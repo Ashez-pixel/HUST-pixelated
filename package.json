@@ -1,6 +1,6 @@
 {
   "name": "hust-pixelated",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "description": "像素华科 · 华中科技大学 2.5D 像素校园",
   "engines": { "node": ">=20.10.0" },

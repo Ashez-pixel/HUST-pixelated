@@ -116,6 +116,25 @@ for(const u of [westDorm,eastDorm]){
   assert(from(u.graduate.balconyEdge,1,1)&&from(u.graduate.lobbyEdge,1,1));
  }else assert(from(u.graduate.bayEdge,-1,1))
 }
+for(const id of ['H130','W105246712','H143']){
+ const g=building(id),[main,...wings]=g.parts;
+ assert.equal(g.levels,3);assert.equal(wings.length,2);
+ const [a,b]=main.ridge;
+ assert(b[0]-a[0]>45&&Math.abs(a[1]-b[1])<(b[0]-a[0])*.32);
+ assert.equal(g.height,a[2]);assert(g.height>main.top);
+ for(const wing of wings){
+  assert.equal(wing.role,'washroom');assert.equal(wing.levels,3);
+  assert.equal(wing.panels.length,3);
+  assert(wing.ring[2][1]<wing.ring[1][1]);
+  for(const [p,q,r,s] of wing.panels){
+   assert(p[2]>s[2]&&q[2]>r[2]&&s[1]>p[1]);
+   assert(Math.abs((s[0]-p[0])*Math.cos(.101)-(s[1]-p[1])*Math.sin(.101))<1e-6);
+  }
+ }
+}
+assert.equal(building('H123').levels,4);
+assert.equal(building('H123').west.kind,'flatDorm');
+assert.equal(building('H123').west.bays[5],1);
 const westUnits=m.units.filter(u=>u.west);
 assert.equal(westUnits.length,23);
 assert.equal(building('H025').name,'西一学生食堂');
@@ -145,7 +164,7 @@ for(const u of westUnits){
  assert(u.parts.every(p=>p.top>p.base&&p.ring.length>2));
 }
 for(const d of [0,1,2,3,4])for(const night of [true,false]){
- for(const [x,y] of [[-747,-374],[-859,-574],[-750,-613],[-779,-439],[-710,-253],[-713,-33]]){
+ for(const [x,y] of [[-760,-503],[-747,-374],[-859,-574],[-750,-613],[-779,-439],[-710,-253],[-713,-33]]){
   const [u,v]=project(x,y,12,d).map(Math.round);
   const a=render(m,d,true,u-255,v-136,510,272,night);
   const b=render(m,d,true,u-124,v-89,248,178,night);
@@ -180,13 +199,13 @@ dom.all.click();flush();const scale=parseInt(dom.scale.textContent);
 dom.map.onwheel({deltaY:-160,clientX:360,clientY:300,preventDefault(){}});flush();assert(parseInt(dom.scale.textContent)>scale);
 dom.query.value='H012';dom.find.onsubmit({preventDefault(){}});flush();
 assert.equal(dom.title.textContent,'南一楼');
-for(const [query,name,face] of [['西6舍','西六舍','东南视角'],['新博a','新博士生公寓A栋','东南视角'],['新博士生公寓 B 栋','新博士生公寓B栋','西南视角'],['WISCO','WISCO联合实验室','东北视角'],['韵苑5栋','韵苑五栋','东南视角'],['韵苑食堂','韵苑学生食堂','东南视角']]){
+for(const [query,name,face] of [['西1舍','西一舍','西北视角'],['西二舍','西二舍','西南视角'],['西3舍','西三舍','东南视角'],['西四舍','西四舍','东南视角'],['西6舍','西六舍','东南视角'],['新博a','新博士生公寓A栋','东南视角'],['新博士生公寓 B 栋','新博士生公寓B栋','西南视角'],['WISCO','WISCO联合实验室','东北视角'],['韵苑5栋','韵苑五栋','东南视角'],['韵苑食堂','韵苑学生食堂','东南视角']]){
  dom.query.value=query;dom.find.onsubmit({preventDefault(){}});flush();
  assert.equal(dom.title.textContent,name);assert.equal(dom.face.textContent,face)
 }
 dom.walk.value='W1228689191';dom.walk.onchange();flush();
 assert.equal(dom.title.textContent,'计算机与人工智能大楼');
-for(const [target,title] of [['W103495739','西六舍'],['phd','新博士生公寓'],['west','西区食堂与宿舍'],['track','西操场'],['labs','清洁能源与电气楼']]){
+for(const [target,title] of [['H130','西一舍'],['W105246712','西二舍'],['H143','西三舍'],['H123','西四舍'],['W103495739','西六舍'],['phd','新博士生公寓'],['west','西区食堂与宿舍'],['track','西操场'],['labs','清洁能源与电气楼']]){
  dom.walk.value=target;dom.walk.onchange();flush();assert.equal(dom.title.textContent,title)
 }
 for(const [query,id] of [['西六学生宿舍','W103495739'],['西一食堂','H025'],['西一学生宿舍','H130'],['电气大楼','H085']]){
