@@ -1,19 +1,9 @@
-// West 1–3 share a building type, not a fixed-size sprite. The roof is
-// swept from the ridge out to the eaves, including the upturned corners.
+// IMG_2005, northeast corner of West 1. The yellow gable ends sit
+// above short hips. Long tile runs continue down the north and south slopes.
 function dormRoof(g,part){
- const {at,L,D}=dormFrame(g),h=part.top,rise=part.ridge[0][2]-h;
+ const {L}=dormFrame(g),{point:pt,knee,inset}=dormSection(g,part.top);
  const [soffit,fascia,ridge,lit,dim,edge,slate,grey]=
-  colors('e3d9be 65382f adb1ab 697785 434f5e 525e67 38444d 808b94');
- // At a given height the roof has a rectangular perimeter. Truncate the
- // two ends toward the ridge without fanning out the north/south tile runs.
- function pt(side,f,t){
-  const a=-1.05+6.05*t,b=L-a,c=-1.14+(D/2+1.14)*t,d=D-c;
-  const length=side<2?b-a:d-c;
-  const curl=Math.pow(Math.max(0,1-Math.min(f,1-f)*length/5),2)*Math.pow(1-t,4);
-  const z=h+.28+(rise-.28)*(.7*t+.3*t*t)+1.13*curl;
-  if(side<2)return at(a+f*(b-a),side===0?d:c,z);
-  return at(side===2?a:b,c+f*(d-c),z)
- }
+  colors('e3d9be 993e34 adb1ab 636f79 434f5e 525e67 38444d 808b94');
  for(let s=0;s<4;s++){
   const col=[lit,dim,edge,grey][s];
   const steps=s<2?Math.round(L/1.55):12;
@@ -24,7 +14,8 @@ function dormRoof(g,part){
    face([p,q,below(q),below(p)],soffit);
    line(below(p),below(q),fascia,2);
    for(let k=0;k<4;k++){
-    const a=k/4,b=a+.25;
+    const cuts=s<2?[0,knee,.55,.78,1]:[0,.08,.16,.24,knee];
+    const a=cuts[k],b=cuts[k+1];
     face([pt(s,u,a),pt(s,v,a),pt(s,v,b),pt(s,u,b)],col)
    }
    line(p,q,fascia)
@@ -32,18 +23,23 @@ function dormRoof(g,part){
   if(s<2){
    for(let x=.5;x<L;x+=1.56){
     const tile=t=>{
-     const left=-1.05+6.05*t;
+     const left=inset(t);
      return pt(s,(x-left)/(L-2*left),t)
     };
-    const end=Math.min(1,(Math.min(L-x,x)+1.05)/6.05);
+    const end=Math.min(L-x,x)>=2?1:knee*(Math.min(L-x,x)+1.05)/3.05;
     for(let j=0;j<4;j++)line(tile(j*end/4),tile((j+1)*end/4),s?slate:edge)
    }
    for(const f of [0,1]){
-    for(let j=0;j<8;j++)line(pt(s,f,j/8),pt(s,f,(j+1)/8),ridge);
+    for(let j=0;j<4;j++)line(pt(s,f,knee*j/4),pt(s,f,knee*(j+1)/4),ridge);
     const [x,y,z]=pt(s,f,0);
     line([x,y,z-.2],[x,y,z+.42],fascia)
    }
   }
+ }
+ if(!north){
+  const [p,q,peak]=part.gables[west?0:1];
+  face([p,q,peak],west?rgb('d4a543'):rgb('ffda72'));
+  line(p,q,fascia);line(p,peak,slate);line(q,peak,slate)
  }
  const [a,b]=part.ridge;
  line(a,b,slate,2);line(a,b,ridge);

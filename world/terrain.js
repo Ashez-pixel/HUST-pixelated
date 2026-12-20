@@ -102,6 +102,7 @@ function worldData(){
   const k=ix(i,j);if(!land[k]||land[k]===9)continue;
   alt[k]=hill(1031+metre*(C*i-S*j),1481+metre*(S*i+C*j))
  }
+ for(const rings of plan.plantingExclusions)polygon(rings,mask,1);
  const units=plan.units.map((u,index)=>{
   const p=u.rings[0],X=p.map(t=>t[0]),Y=p.map(t=>t[1]),l=Math.min(...X),r=Math.max(...X),t=Math.min(...Y),b=Math.max(...Y);
   const x=(l+r)/2,y=(b+t)/2,{style,levels,kind}=u.design;
@@ -187,6 +188,35 @@ function worldData(){
   const [x,y]=westPoint(5+d*48.8,-45+j*9.4);
   trimmed.push({x,y,z:0,type:'garden',h:5.7+j%3,r:2.45+j%5*.16,dx:0,dy:0})
  }
- return {river,units,forest:applySurvey(graduateGardens(units,trimmed),PLANTING,alt,ix),lamps,arena,roads,walls,ix,M,land,alt}
+ return {river,units,grounds:plan.grounds,forest:applySurvey(graduateGardens(units,aerialGardens(trimmed)),PLANTING,alt,ix),lamps,arena,roads,walls,ix,M,land,alt}
 }
 const U=2944,V=1962;
+
+// Apply after the seeded campus planting pass. Keep the original road trees
+// outside these courtyards, the parking aisles and the athletics grounds.
+function aerialGardens(trees){
+ const site=plan.construction;
+ const out=trees.filter(({x,y})=>!(
+  (x>424&&x<631&&y>-153&&y<90&&pointIn(x,y,plan.grounds.centre.ring))||
+  (x> -115&&x<45&&y> -374&&y< -283)||
+  (site&&x>site[0]-1&&x<site[2]+1&&y>site[1]-1&&y<site[3]+1)||
+  (x>334&&x<484&&y> -465&&y< -393)||
+  (x>234&&x<298&&y> -467&&y< -396)||
+  (x>504&&x<668&&y> -462&&y< -395)||
+  (x>155&&x<238&&y> -344&&y< -308)
+ ));
+ const tree=(x,y,h=6,r=3,type='garden')=>out.push({x,y,h,r,z:0,type,dx:0,dy:0});
+ for(const x of [-94,-73,-51,-29,-7,13,31]){
+  for(const y of [-330,-316,-302])tree(x,y,5+(x+y+500)%3,2.5)
+ }
+ for(let i=0;i<7;i++)for(const y of [-367,-347])tree(-109+i*11,y,13+i%4,6+i%2,'plane');
+ for(let i=0;i<13;i++)tree(-109+i*12,-286,10+i%5,5+i%2,'broad');
+ for(const x of [529,542,630,647])for(const y of [-436,-423])tree(x,y);
+ for(const x of [580,591])for(const y of [-440,-417])tree(x,y,5,2.5);
+ for(const x of [442,449])for(const y of [-444,-430,-418])tree(x,y,8,3.6);
+ for(const y of [-40,-31,-21])tree(493,y,11,5,'broad');
+ for(let i=0;i<18;i++)tree(435+i*10.5,-145,10+i%4,4.3,'broad');
+ for(let i=0;i<9;i++)tree(520+i*11,-131,12+i%4,5.2,'plane');
+ for(let i=0;i<6;i++)tree(558+i*9,77,9+i%4,4,'broad');
+ return out
+}

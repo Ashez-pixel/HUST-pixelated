@@ -201,9 +201,11 @@ function rect(x,y,w,d,c,z=0,edge){
   }
 }
 
+ /* CENTRAL-FIELD */
  /* WEST-FIELD */
  for(const p of arena){
   if(p[0]===-710){if(visible(p[0],p[1],460))westField()}
+  else if(p[0]===573){if(visible(528,-32,460))centralField()}
   else if(visible(...p.slice(0,2),330))stadium(...p)
  }
  const tiles=colors('d17754 ce6646 bc5740 a44c3e');
@@ -231,6 +233,8 @@ function roof(x,y,w,d,z,rise,green=false){
 }
 
  /* GENERIC */
+ /* AERIAL */
+ if(world.grounds)drawGrounds();
  /* DETAILS */
  /* GRADUATE */
  /* WEST */

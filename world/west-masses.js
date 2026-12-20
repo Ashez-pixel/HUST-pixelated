@@ -13,7 +13,9 @@ function westMasses(u){
  const stair=(x,y,w,d,r=3.3)=>block('stair',x,y,w,d,0,h+r,n);
  if(kind==='tiledDorm'){
   const {at,L,D}=dormFrame(u);
-  parts[0].ridge=[at(5,D/2,h+3.95),at(L-5,D/2,h+3.95)];
+  const roof=dormSection(u,h);
+  parts[0].ridge=[roof.point(0,0,1),roof.point(0,1,1)];
+  parts[0].gables=[2,3].map(s=>[roof.point(s,0,roof.knee),roof.point(s,1,roof.knee),roof.point(s,.5,1)]);
   for(const f of u.west.baths){
    const x=f*L,w=8.4,d=8.2,top=h-.28;
    const ring=[[x-w/2,.16],[x+w/2,.16],[x+w/2,-d],[x-w/2,-d]].map(p=>at(...p).slice(0,2));
@@ -80,4 +82,19 @@ function dormFrame(g){
   return [coord(0),coord(1),z]
  }
  return {at,L,D}
+}
+
+// Hip-and-gable roof. The upper end plane is vertical above the hip break.
+// Rendering and shadow casting use the same per-building section.
+function dormSection(g,h){
+ const {at,L,D}=dormFrame(g),knee=.32;
+ const inset=t=>-1.05+3.05*Math.min(t/knee,1);
+ function point(side,f,t){
+  const a=inset(t),b=L-a,c=-1.14+(D/2+1.14)*t,d=D-c;
+  const len=side<2?b-a:d-c;
+  const curl=Math.max(0,1-Math.min(f,1-f)*len/5)**2*Math.max(0,1-t/knee)**2;
+  const z=h+.28+4.22*(.72*t+.28*t*t)+1.06*curl;
+  return side<2?at(a+f*(b-a),side===0?d:c,z):at(side===2?a:b,c+f*(d-c),z)
+ }
+ return {point,inset,knee}
 }

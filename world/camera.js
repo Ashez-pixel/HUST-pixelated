@@ -14,6 +14,11 @@ function boot(){
  $('night').onclick=e=>{timed=!!e?.shiftKey;lighting(timed?wuhanNight():!night)};
  window.setInterval?.(()=>{if(timed)lighting(wuhanNight())},60000);
  const places={
+  mech:[360,-466,846,456,'机械学院东西楼','东楼北侧新楼施工中 · 工地布置示意'],
+  site:[403,-531,555,327,'机械学院新楼工地','按街区估绘 · 施工阶段待核'],
+  oldphd:[585,-429,572,342,'老博士生公寓','两组庭院 · 楼层沿用原数据'],
+  central:[528,-32,920,510,'中心操场','中操 · 跑道、看台与西侧球场'],
+  parking:[-35,-328,573,322,'中央停车场','图书馆东侧 · 车位和车辆示意'],
   phd:[-803,-593,728,376,'新博士生公寓','西侧 A 栋 · 东侧 B 栋 · 按实拍试绘'],
   west:[-779,-439,868,473,'西区食堂与宿舍','校方图试绘 · 窗数待实拍'],
   track:[-710,-253,938,526,'西操场','沿西区路网布置 · 球场尺寸估绘'],
@@ -118,19 +123,25 @@ function boot(){
   const s=$('query').value.trim().toUpperCase(),list=$('results');
   const term=s.replace(/\s/g,'').replace(/西([12346])舍/g,(_,d)=>'西'+'零一二三四五六'[d]+'舍').replace('韵苑5栋','韵苑五栋').replace('韵苑食堂','韵苑学生食堂')
    .replace(/^新?博(?:士生?)?(?:公寓)?([AB])(?:栋|座|楼)?$/,'新博士生公寓$1栋');
-  const found=model.units.filter(u=>u.name.toUpperCase().replace(/\s/g,'').includes(term)||u.west?.alias?.includes(term)||u.id.includes(term)).sort((a,b)=>Number(b.name===s||b.id===s)-Number(a.name===s||a.id===s));
+  const area=({中操:'central',中心操场:'central',中央停车场:'parking',停车场:'parking',老博:'oldphd',老博士生公寓:'oldphd',机械学院:'mech',机械学院东西楼:'mech',工地:'site',机械学院新楼:'site'})[term];
+  const visit=()=>{orient(3);go(area);$('query').blur();list.hidden=true};
+  if(!open&&typeof area==='string')return visit();
+  const found=model.units.filter(u=>u.alias?.includes(term)||u.name.toUpperCase().replace(/\s/g,'').includes(term)||u.west?.alias?.includes(term)||u.id.includes(term)).sort((a,b)=>Number(b.name===s||b.id===s)-Number(a.name===s||a.id===s));
   if(!open&&s&&found.length){select(found[0],true);$('query').blur();return}
   list.replaceChildren();list.hidden=!s;
+  if(typeof area==='string'){
+   const b=document.createElement('button');b.textContent=places[area][4];b.onclick=visit;list.append(b)
+  }
   for(const u of found.slice(0,24)){
    const b=document.createElement('button');b.textContent=(u.name||'未命名建筑')+' · '+u.id;
    b.onclick=()=>{select(u,true);$('query').value=''};list.append(b)
   }
-  if(!found.length){const a=document.createElement('span');a.textContent='未找到这栋楼，试试楼号';list.append(a)}
+  if(!found.length&&typeof area!=='string'){const a=document.createElement('span');a.textContent='未找到这栋楼，试试楼号';list.append(a)}
  }
  $('query').oninput=()=>find(true);
  $('find').onsubmit=e=>{e.preventDefault();find(false)};
- function pick(x,y){
-  const a=cx+(x-innerWidth/2)/zoom,b=cy+(y-innerHeight/2)/zoom;
+ function pick(px,py){
+  const a=cx+(px-innerWidth/2)/zoom,b=cy+(py-innerHeight/2)/zoom;
   if(inspecting){
    let closest=Infinity,tree=null;
    for(const t of model.forest){
@@ -159,7 +170,13 @@ function boot(){
    const [x,y]=over(u.z+u.height*f);
    return x>=u.l&&x<=u.r&&y>=u.t&&y<=u.b&&pointIn(x,y,u.rings[0])&&!u.rings.slice(1).some(p=>pointIn(x,y,p))
   })).sort((a,b)=>b.height-a.height)[0];
-  if(u)select(u);else notice()
+  if(u)return select(u);
+  const [x,y]=over(0);
+  if(pointIn(x,y,plan.grounds.lot.ring))return go('parking');
+  if(pointIn(x,y,plan.grounds.centre.ring))return go('central');
+  const site=plan.construction;
+  if(site&&x>site[0]&&x<site[2]&&y>site[1]&&y<site[3])return go('site');
+  notice()
  }
  const pointers=new Map();
  let drift=0;
@@ -305,8 +322,8 @@ function boot(){
  };
  resize();
  const target=hash.replace(/-(night|day)$/,'');
- const start=model.units.find(u=>u.id===target&&(walk[u.id]||u.west));
- if(['phd','west','track','labs','river'].includes(target))orient(3);
+ const start=model.units.find(u=>u.id===target&&(walk[u.id]||u.west||u.roof));
+ if(['phd','west','track','labs','river','mech','oldphd','central','parking','site'].includes(target))orient(3);
  if(start)select(start,true);else go(places[target]?target:target==='all'?'all':'lib')
 }
 requestAnimationFrame(boot);

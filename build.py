@@ -93,8 +93,32 @@ for unit in data['units']:
         assert 0<=ring<len(unit['rings']) and 0<=edge<len(unit['rings'][ring])
         assert len(rows)<=unit['design']['levels']
         assert all(row is None or (row and set(row)<=set('W-DL')) for row in rows)
+# Apply photo corrections after profiling. Names must not change inferred heights.
+aerial = json.loads(read('world/aerial.json'))
+site = aerial['construction']
+ids = {u['id'] for u in data['units']}
+retired = set(aerial['remove'] + aerial['replacedByStand'] + aerial['replacedByCourtyard'])
+if site['active']:
+    retired.update(site['replaces'])
+    data['construction'] = site['bounds']
+roofs = {key: kind for kind, keys in aerial['roofs'].items() for key in keys}
+assert retired <= ids and roofs.keys() <= ids - retired and aerial['names'].keys() <= roofs.keys()
+# Preserve the planting RNG outside the edit, without keeping obsolete IDs in the map.
+data['plantingExclusions'] = [u['rings'] for u in data['units'] if u['id'] in retired]
+data['units'] = [u for u in data['units'] if u['id'] not in retired]
+for u in data['units']:
+    key = u['id']
+    if key in roofs:
+        u['roof'] = roofs[key]
+    if key in aerial['names']:
+        u['alias'], u['name'] = u['name'], aerial['names'][key]
+    if key == 'H024':
+        # The south part of this traced rectangle is an outdoor court.
+        data['plantingExclusions'].append(u['rings'])
+        u['rings'] = [[[x, min(y, -341)] for x,y in u['rings'][0]]]
+data['grounds'] = json.loads(read('world/grounds.json'))
 renderer = read('world/renderer.js')
-for name in ('generic','library','south','canopy','details','graduate','west','west-dorms','west-field'):
+for name in ('generic','library','south','canopy','details','graduate','west','west-dorms','west-field','aerial','central-field'):
     marker = '/* '+name.upper()+' */'
     assert renderer.count(marker)==1
     renderer=renderer.replace(marker,read('world/'+('blocks' if name=='generic' else name)+'.js'))

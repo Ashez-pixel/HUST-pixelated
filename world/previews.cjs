@@ -12,6 +12,14 @@ async function main(){
  const out='world/';
  const shot=async(name,d,x,y,z,w,h,scale,night=false)=>frame(d,x,y,z,w,h,true,night)
   .resize({width:w*scale,kernel:'nearest'}).png().toFile(out+name+'.png');
+ if(!process.argv.some(arg=>['--west','--east','--phd','--trees'].includes(arg))){
+  await shot('mechanical',3,367,-467,6,858,448,2);
+  await shot('old-phd',4,453,-426,0,934,368,2);
+  await shot('central-field',3,530,-32,0,917,501,2);
+  await shot('central-parking',3,-35,-328,0,591,333,2);
+  await frame(2,-716,-492,9,205,128,false).resize({width:1025,kernel:'nearest'}).png().toFile(out+'west-one-ne.png');
+  if(process.argv.includes('--aerial'))return
+ }
  if(!process.argv.includes('--east')){
   await shot('graduate',3,-803,-593,17,726,364,2);
   await shot('graduate-a',3,-862,-575,27,344,269,3);

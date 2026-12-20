@@ -84,6 +84,7 @@ function generic(g){
   line(at(0,height-.48),at(len,height-.48),lit?trim:cap)
  }
  }
+ if(g.roof)return aerialRoof(g,t);
  capRings(rings,t+.1,cap);
  for(const p of rings)for(let i=0,j=p.length-1;i<p.length;j=i++){
   const [x,y]=p[j],[a,b]=p[i];

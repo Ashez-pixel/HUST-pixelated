@@ -4,9 +4,9 @@ const [code,ui]=html.split('<script>')[1].split('</script>')[0].split('// BEGIN 
 const {plan,worldData,project,unproject,render,applySurvey,variant,LIBRARY_BLOCKS}=Function(code+';return {plan,worldData,project,unproject,render,applySurvey,variant,LIBRARY_BLOCKS}')();
 const m=worldData(),raw=JSON.parse(fs.readFileSync('atlas/survey.json'));
 assert.equal(plan.routes.length,raw.roads.length);
-assert.equal(m.units.length,753);
+assert.equal(m.units.length,740);
 assert.equal(m.units.filter(u=>u.way).length,570);
-assert.equal(new Set(m.units.map(u=>u.id)).size,753);
+assert.equal(new Set(m.units.map(u=>u.id)).size,740);
 assert.equal(m.units.find(u=>u.id==='H004').way,1023153414);
 assert.equal(m.units.find(u=>u.id==='W104635023').way,104635023);
 assert.deepEqual([...new Set(LIBRARY_BLOCKS.map(b=>b[4]))].sort(),[1,3,4,5]);
@@ -54,6 +54,16 @@ for(let d=0;d<5;d++){
 }
 assert.equal(views.size,5);
 const building=id=>m.units.find(u=>u.id===id);
+assert(!building('H712')&&!html.includes('H712'));
+assert.equal(building('H009').rings.length,2);
+assert.equal(building('H009').roof,'coral');
+assert.equal(building('H026').roof,'coral');
+assert(building('H026').x<building('H009').x&&plan.construction[3]<building('H009').t);
+assert.deepEqual(['H277','H249','W103797833','H246'].map(id=>building(id).levels),[11,3,5,4]);
+assert.equal(plan.grounds.basketball.length,19);
+assert.equal(plan.grounds.volleyball.length,6);
+assert(!m.units.some(u=>u.x>322&&u.x<485&&u.y> -573&&u.y< -489));
+assert(!m.forest.some(t=>t.x>536&&t.x<611&&t.y> -82&&t.y<29));
 assert.equal(building('H031').levels,6);
 assert.equal(building('H066').name,'WISCO联合实验室');
 assert.equal(building('H066').design.front,'N');
@@ -119,6 +129,10 @@ for(const u of [westDorm,eastDorm]){
 for(const id of ['H130','W105246712','H143']){
  const g=building(id),[main,...wings]=g.parts;
  assert.equal(g.levels,3);assert.equal(wings.length,2);
+ for(const [p,q,r] of main.gables){
+  assert.equal(p[2],q[2]);assert(r[2]>p[2]+2);
+  for(const k of [0,1])assert(Math.abs((p[k]+q[k])/2-r[k])<.001)
+ }
  const [a,b]=main.ridge;
  assert(b[0]-a[0]>45&&Math.abs(a[1]-b[1])<(b[0]-a[0])*.32);
  assert.equal(g.height,a[2]);assert(g.height>main.top);
@@ -164,13 +178,13 @@ for(const u of westUnits){
  assert(u.parts.every(p=>p.top>p.base&&p.ring.length>2));
 }
 for(const d of [0,1,2,3,4])for(const night of [true,false]){
- for(const [x,y] of [[-760,-503],[-747,-374],[-859,-574],[-750,-613],[-779,-439],[-710,-253],[-713,-33]]){
+ for(const [x,y] of [[410,-429],[399,-531],[585,-429],[573,-26],[492,-62],[-35,-328],[-696,-496],[-760,-503],[-747,-374],[-859,-574],[-750,-613],[-779,-439],[-710,-253],[-713,-33]]){
   const [u,v]=project(x,y,12,d).map(Math.round);
   const a=render(m,d,true,u-255,v-136,510,272,night);
   const b=render(m,d,true,u-124,v-89,248,178,night);
   for(let j=0;j<178;j++)for(let i=0;i<248;i++)
    if(b.pixels[j*248+i]!==a.pixels[(j+47)*510+i+131])
-    assert.fail('West crop mismatch '+[x,d,night,i,j]);
+    assert.fail('Tile crop mismatch '+[x,d,night,i,j]);
  }
 }
 console.log('West campus: 23 profiles, same source footprints, 5 projections, day and night passed.');
@@ -199,7 +213,7 @@ dom.all.click();flush();const scale=parseInt(dom.scale.textContent);
 dom.map.onwheel({deltaY:-160,clientX:360,clientY:300,preventDefault(){}});flush();assert(parseInt(dom.scale.textContent)>scale);
 dom.query.value='H012';dom.find.onsubmit({preventDefault(){}});flush();
 assert.equal(dom.title.textContent,'南一楼');
-for(const [query,name,face] of [['西1舍','西一舍','西北视角'],['西二舍','西二舍','西南视角'],['西3舍','西三舍','东南视角'],['西四舍','西四舍','东南视角'],['西6舍','西六舍','东南视角'],['新博a','新博士生公寓A栋','东南视角'],['新博士生公寓 B 栋','新博士生公寓B栋','西南视角'],['WISCO','WISCO联合实验室','东北视角'],['韵苑5栋','韵苑五栋','东南视角'],['韵苑食堂','韵苑学生食堂','东南视角']]){
+for(const [query,name,face] of [['中操','中心操场','东南视角'],['中央停车场','中央停车场','东南视角'],['老博','老博士生公寓','东南视角'],['机械学院','机械学院东西楼','东南视角'],['工地','机械学院新楼工地','东南视角'],['西1舍','西一舍','东北视角'],['西二舍','西二舍','西南视角'],['西3舍','西三舍','东南视角'],['西四舍','西四舍','东南视角'],['西6舍','西六舍','东南视角'],['新博a','新博士生公寓A栋','东南视角'],['新博士生公寓 B 栋','新博士生公寓B栋','西南视角'],['WISCO','WISCO联合实验室','东北视角'],['韵苑5栋','韵苑五栋','东南视角'],['韵苑食堂','韵苑学生食堂','东南视角']]){
  dom.query.value=query;dom.find.onsubmit({preventDefault(){}});flush();
  assert.equal(dom.title.textContent,name);assert.equal(dom.face.textContent,face)
 }

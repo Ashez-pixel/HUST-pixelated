@@ -40,12 +40,11 @@ function sunshine(world,withTrees){
   if(g.parts)for(const v of g.parts){
    roofShadow([v.ring],g.z+v.base,v.top-v.base);
    if(v.ridge){
-    const {at,L,D}=dormFrame(g),rise=v.ridge[0][2]-v.top;
-    // Sample successive roof contours between the eaves and the ridge.
-    for(let i=0;i<8;i++){
-     const t=i/8,x=-1.05+6.05*t,y=-1.14+(D/2+1.14)*t;
-     const r=[at(x,y),at(L-x,y),at(L-x,D-y),at(x,D-y)];
-     roofShadow([r],g.z+v.top,.28+(rise-.28)*(.7*t+.3*t*t))
+    const {point}=dormSection(g,v.top);
+    for(let i=0;i<12;i++){
+     const t=i/12,p=point(0,.5,t);
+     const r=[point(1,0,t),point(1,1,t),point(0,1,t),point(0,0,t)];
+     roofShadow([r],g.z+v.top,p[2]-v.top)
     }
    }
    if(v.panels)for(const [a,b] of v.panels)
